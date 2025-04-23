@@ -9,17 +9,15 @@ document.addEventListener('DOMContentLoaded', function() {
     const loadingState = document.getElementById('loading-state');
     const errorState = document.getElementById('error-state');
     const errorMessage = document.getElementById('error-message');
-    const audioPlayer = document.getElementById('audio-player');
     const downloadLink = document.getElementById('download-link');
 
-    // Initialize the audio controller
+    // Initialize the audio controller with the new interface
     const audioController = new AudioController(
         playerContainer,
         emptyState,
         loadingState,
         errorState,
         errorMessage,
-        audioPlayer,
         downloadLink
     );
 

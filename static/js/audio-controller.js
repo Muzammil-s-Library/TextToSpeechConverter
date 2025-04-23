@@ -9,18 +9,26 @@ class AudioController {
      * @param {HTMLElement} loadingState - Element shown during loading
      * @param {HTMLElement} errorState - Element shown when errors occur
      * @param {HTMLElement} errorMessage - Element to display error messages
-     * @param {HTMLAudioElement} audioPlayer - The audio player element
      * @param {HTMLElement} downloadLink - The download button element
      */
-    constructor(playerContainer, emptyState, loadingState, errorState, errorMessage, audioPlayer, downloadLink) {
+    constructor(playerContainer, emptyState, loadingState, errorState, errorMessage, downloadLink) {
         this.playerContainer = playerContainer;
         this.emptyState = emptyState;
         this.loadingState = loadingState;
         this.errorState = errorState;
         this.errorMessage = errorMessage;
-        this.audioPlayer = audioPlayer;
         this.downloadLink = downloadLink;
         this.currentFileId = null;
+        this.audioUrl = null;
+        
+        // Create a hidden audio element for playback
+        this.hiddenAudio = new Audio();
+        
+        // Set up play button event listener
+        this.playButton = document.getElementById('play-button');
+        if (this.playButton) {
+            this.playButton.addEventListener('click', () => this.playAudio());
+        }
     }
 
     /**
@@ -31,7 +39,6 @@ class AudioController {
         this.emptyState.classList.add('d-none');
         this.loadingState.classList.add('d-none');
         this.errorState.classList.add('d-none');
-        this.downloadLink.classList.add('d-none');
     }
 
     /**
@@ -56,7 +63,6 @@ class AudioController {
     showPlayer() {
         this.resetState();
         this.playerContainer.classList.remove('d-none');
-        this.downloadLink.classList.remove('d-none');
     }
 
     /**
@@ -82,8 +88,7 @@ class AudioController {
         this.currentFileId = fileId;
         
         // Set the audio source with a cache-busting parameter to prevent caching issues
-        const audioUrl = `/audio/${fileId}?t=${Date.now()}`;
-        this.audioPlayer.src = audioUrl;
+        this.audioUrl = `/audio/${fileId}?t=${Date.now()}`;
         
         // Set up the download link
         this.downloadLink.href = `/download/${fileId}`;
@@ -91,14 +96,59 @@ class AudioController {
         // Show the player
         this.showPlayer();
         
-        // Add event listeners for audio playback
+        // Set up audio event listeners
         this.setupAudioEvents();
         
-        // We won't autoplay - let the user click play instead
-        // Just show a message to indicate audio is ready
+        // Update the UI to indicate audio is ready
         const waveEl = document.querySelector('.audio-wave');
         if (waveEl) {
             waveEl.innerHTML = '<i class="fas fa-music fa-4x text-primary"></i>';
+        }
+        
+        // Update play button
+        if (this.playButton) {
+            this.playButton.innerHTML = '<i class="fas fa-play me-2"></i>Play Audio';
+            this.playButton.disabled = false;
+        }
+    }
+    
+    /**
+     * Play the audio
+     */
+    playAudio() {
+        if (!this.audioUrl) {
+            this.showError('No audio available to play.');
+            return;
+        }
+        
+        try {
+            // Set the source and load the audio
+            this.hiddenAudio.src = this.audioUrl;
+            this.hiddenAudio.load();
+            
+            // Play the audio
+            const playPromise = this.hiddenAudio.play();
+            
+            if (playPromise) {
+                playPromise.then(() => {
+                    // Audio is playing
+                    if (this.playButton) {
+                        this.playButton.innerHTML = '<i class="fas fa-pause me-2"></i>Pause Audio';
+                    }
+                    
+                    // Start animation
+                    const waveEl = document.querySelector('.audio-wave');
+                    if (waveEl) {
+                        waveEl.style.animationPlayState = 'running';
+                    }
+                }).catch(error => {
+                    console.error('Error playing audio:', error);
+                    this.showError('Error playing audio. Please try downloading instead.');
+                });
+            }
+        } catch (error) {
+            console.error('Error setting up audio:', error);
+            this.showError('Error playing audio. Please try downloading instead.');
         }
     }
 
@@ -107,28 +157,65 @@ class AudioController {
      */
     setupAudioEvents() {
         // Clear any existing event listeners
-        const newAudioPlayer = this.audioPlayer.cloneNode(true);
-        this.audioPlayer.parentNode.replaceChild(newAudioPlayer, this.audioPlayer);
-        this.audioPlayer = newAudioPlayer;
+        this.hiddenAudio.pause();
+        this.hiddenAudio = new Audio();
         
-        // Add playing/pause events to control wave animation
-        this.audioPlayer.addEventListener('play', () => {
-            const waveEl = document.querySelector('.audio-wave');
-            if (waveEl) {
-                waveEl.style.animationPlayState = 'running';
+        // Add event listeners
+        this.hiddenAudio.addEventListener('ended', () => {
+            // Reset play button when audio ends
+            if (this.playButton) {
+                this.playButton.innerHTML = '<i class="fas fa-play me-2"></i>Play Audio';
             }
-        });
-        
-        this.audioPlayer.addEventListener('pause', () => {
+            
+            // Stop animation
             const waveEl = document.querySelector('.audio-wave');
             if (waveEl) {
                 waveEl.style.animationPlayState = 'paused';
             }
         });
         
-        // Add error handling
-        this.audioPlayer.addEventListener('error', () => {
-            this.showError('Error playing audio. Please try again.');
+        this.hiddenAudio.addEventListener('pause', () => {
+            // Update button when audio is paused
+            if (this.playButton) {
+                this.playButton.innerHTML = '<i class="fas fa-play me-2"></i>Play Audio';
+            }
+            
+            // Stop animation
+            const waveEl = document.querySelector('.audio-wave');
+            if (waveEl) {
+                waveEl.style.animationPlayState = 'paused';
+            }
         });
+        
+        this.hiddenAudio.addEventListener('play', () => {
+            // Update button when audio is playing
+            if (this.playButton) {
+                this.playButton.innerHTML = '<i class="fas fa-pause me-2"></i>Pause Audio';
+            }
+            
+            // Start animation
+            const waveEl = document.querySelector('.audio-wave');
+            if (waveEl) {
+                waveEl.style.animationPlayState = 'running';
+            }
+        });
+        
+        this.hiddenAudio.addEventListener('error', () => {
+            this.showError('Error playing audio. Please try downloading instead.');
+        });
+        
+        // Set up play button to toggle play/pause
+        if (this.playButton) {
+            this.playButton.addEventListener('click', () => {
+                if (this.hiddenAudio.paused) {
+                    this.hiddenAudio.play().catch(error => {
+                        console.error('Error playing audio:', error);
+                        this.showError('Error playing audio. Please try downloading instead.');
+                    });
+                } else {
+                    this.hiddenAudio.pause();
+                }
+            });
+        }
     }
 }
