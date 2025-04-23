@@ -107,23 +107,37 @@ class AudioController {
         // Store the file ID in localStorage for persistence
         if (audioData.file_id) {
             localStorage.setItem('lastAudioFileId', audioData.file_id);
+            console.log("Setting up download for file ID:", audioData.file_id);
         }
         
+        // Remove any existing event listeners by cloning and replacing elements
         if (downloadLinkMp3) {
-            downloadLinkMp3.href = `/download/${audioData.file_id}/mp3`;
-            downloadLinkMp3.addEventListener('click', (e) => {
-                // Prevent normal navigation and use a direct window.open approach
+            const newMp3Link = downloadLinkMp3.cloneNode(true);
+            downloadLinkMp3.parentNode.replaceChild(newMp3Link, downloadLinkMp3);
+            
+            // Set up new links and event listeners
+            newMp3Link.href = `/download/${audioData.file_id}/mp3`;
+            newMp3Link.setAttribute('data-file-id', audioData.file_id);
+            newMp3Link.addEventListener('click', function(e) {
                 e.preventDefault();
-                window.open(`/download/${audioData.file_id}/mp3`, '_blank');
+                const fileId = this.getAttribute('data-file-id');
+                console.log("Downloading MP3 for file ID:", fileId);
+                window.open(`/download/${fileId}/mp3`, '_blank');
             });
         }
         
         if (downloadLinkWav) {
-            downloadLinkWav.href = `/download/${audioData.file_id}/wav`;
-            downloadLinkWav.addEventListener('click', (e) => {
-                // Prevent normal navigation and use a direct window.open approach
+            const newWavLink = downloadLinkWav.cloneNode(true);
+            downloadLinkWav.parentNode.replaceChild(newWavLink, downloadLinkWav);
+            
+            // Set up new links and event listeners
+            newWavLink.href = `/download/${audioData.file_id}/wav`;
+            newWavLink.setAttribute('data-file-id', audioData.file_id);
+            newWavLink.addEventListener('click', function(e) {
                 e.preventDefault();
-                window.open(`/download/${audioData.file_id}/wav`, '_blank');
+                const fileId = this.getAttribute('data-file-id');
+                console.log("Downloading WAV for file ID:", fileId);
+                window.open(`/download/${fileId}/wav`, '_blank');
             });
         }
         
