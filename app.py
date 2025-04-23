@@ -85,11 +85,15 @@ def get_audio(file_id):
     if file_id in audio_files:
         audio_data = audio_files[file_id]['audio_data']
         try:
-            return send_file(
-                BytesIO(audio_data), 
-                mimetype='audio/mp3',
-                as_attachment=False
+            response = app.response_class(
+                audio_data,
+                mimetype='audio/mpeg'
             )
+            # Add cache control headers to prevent caching issues
+            response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+            response.headers['Pragma'] = 'no-cache'
+            response.headers['Expires'] = '0'
+            return response
         except Exception as e:
             logger.error(f"Error serving audio file {file_id}: {str(e)}")
             return jsonify({'error': 'Error serving audio file'}), 500
@@ -104,12 +108,13 @@ def download_audio(file_id):
         audio_data = file_info['audio_data']
         file_name = file_info['file_name']
         try:
-            return send_file(
-                BytesIO(audio_data), 
-                mimetype='audio/mp3',
-                as_attachment=True,
-                download_name=file_name
+            response = app.response_class(
+                audio_data,
+                mimetype='audio/mpeg'
             )
+            # Add headers for download
+            response.headers['Content-Disposition'] = f'attachment; filename="{file_name}"'
+            return response
         except Exception as e:
             logger.error(f"Error downloading file {file_id}: {str(e)}")
             return jsonify({'error': 'Error downloading file'}), 500
