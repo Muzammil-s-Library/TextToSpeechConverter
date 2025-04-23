@@ -1,0 +1,62 @@
+/* Custom styles complementing Bootstrap theme */
+
+/* Textarea styling for better visibility */
+#text-input {
+    resize: vertical;
+    min-height: 150px;
+}
+
+/* Audio player card styling */
+.audio-player-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Audio wave animation for playback */
+.audio-wave-container {
+    max-width: 200px;
+    max-height: 200px;
+    margin: 0 auto;
+    background-color: rgba(var(--bs-primary-rgb), 0.1);
+    border-radius: 50%;
+}
+
+.audio-wave {
+    animation: pulse 1.5s infinite ease-in-out;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(0.8);
+        opacity: 0.7;
+    }
+    50% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(0.8);
+        opacity: 0.7;
+    }
+}
+
+/* Audio player styling */
+audio {
+    border-radius: 30px;
+    background-color: var(--bs-dark);
+}
+
+/* Custom focus styles */
+.form-control:focus, 
+.form-select:focus, 
+.btn:focus {
+    box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .audio-player-card {
+        margin-top: 1rem;
+    }
+}
