@@ -100,7 +100,19 @@ class AudioController {
             this.hiddenAudio = new Audio(this.audioUrl);
         }
         
-        // Set up the download link
+        // Set up the download links for different formats
+        const downloadLinkMp3 = document.getElementById('download-link-mp3');
+        const downloadLinkWav = document.getElementById('download-link-wav');
+        
+        if (downloadLinkMp3) {
+            downloadLinkMp3.href = `/download/${audioData.file_id}/mp3`;
+        }
+        
+        if (downloadLinkWav) {
+            downloadLinkWav.href = `/download/${audioData.file_id}/wav`;
+        }
+        
+        // Set legacy download link (hidden but might be referenced elsewhere)
         this.downloadLink.href = `/download/${audioData.file_id}`;
         
         // Show the player

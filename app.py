@@ -2,9 +2,11 @@ import os
 import logging
 import uuid
 import time
+import base64
 from flask import Flask, render_template, request, jsonify, send_file, session
 from gtts import gTTS
 from io import BytesIO
+from pydub import AudioSegment
 import tempfile
 import shutil
 
@@ -18,6 +20,50 @@ app.secret_key = os.environ.get("SESSION_SECRET", "dev-secret-key")
 
 # Store audio file data in memory
 audio_files = {}
+
+# Define supported audio formats
+AUDIO_FORMATS = {
+    'mp3': {
+        'mimetype': 'audio/mpeg',
+        'extension': '.mp3'
+    },
+    'wav': {
+        'mimetype': 'audio/wav',
+        'extension': '.wav'
+    }
+}
+
+# Function to convert audio between formats
+def convert_audio_format(audio_data, from_format='mp3', to_format='wav'):
+    """Convert audio data between formats using pydub"""
+    try:
+        if from_format == to_format:
+            return audio_data, AUDIO_FORMATS[to_format]['mimetype']
+            
+        # Load the audio from BytesIO
+        audio_io = BytesIO(audio_data)
+        sound = AudioSegment.from_mp3(audio_io) if from_format == 'mp3' else AudioSegment.from_wav(audio_io)
+        
+        # Create a new BytesIO to save the converted audio
+        output = BytesIO()
+        
+        # Export to the target format
+        if to_format == 'mp3':
+            sound.export(output, format='mp3')
+        elif to_format == 'wav':
+            sound.export(output, format='wav')
+        else:
+            raise ValueError(f"Unsupported format: {to_format}")
+            
+        # Get the converted data
+        output.seek(0)
+        converted_data = output.getvalue()
+        
+        logger.debug(f"Converted audio from {from_format} to {to_format}")
+        return converted_data, AUDIO_FORMATS[to_format]['mimetype']
+    except Exception as e:
+        logger.error(f"Error converting audio format: {str(e)}")
+        raise
 
 # Clean up audio files older than 30 minutes
 def cleanup_old_files():
@@ -114,22 +160,45 @@ def get_audio(file_id):
 
 @app.route('/download/<file_id>')
 def download_audio(file_id):
-    """Download the audio file"""
+    """Download the audio file in the default format (MP3)"""
+    return download_audio_format(file_id, 'mp3')
+
+@app.route('/download/<file_id>/<format>')
+def download_audio_format(file_id, format='mp3'):
+    """Download the audio file in the specified format"""
     if file_id in audio_files:
+        if format not in AUDIO_FORMATS:
+            return jsonify({'error': f'Unsupported format: {format}'}), 400
+            
         file_info = audio_files[file_id]
         audio_data = file_info['audio_data']
-        file_name = file_info['file_name']
+        
         try:
-            response = app.response_class(
-                audio_data,
-                mimetype='audio/mpeg'
+            # The original format is MP3 (from gTTS)
+            converted_data, mimetype = convert_audio_format(
+                audio_data, 
+                from_format='mp3', 
+                to_format=format
             )
+            
+            # Create a filename based on the format
+            base_name = os.path.splitext(file_info['file_name'])[0]
+            file_extension = AUDIO_FORMATS[format]['extension']
+            file_name = f"{base_name}{file_extension}"
+            
+            # Create the response
+            response = app.response_class(
+                converted_data,
+                mimetype=mimetype
+            )
+            
             # Add headers for download
             response.headers['Content-Disposition'] = f'attachment; filename="{file_name}"'
             return response
+            
         except Exception as e:
-            logger.error(f"Error downloading file {file_id}: {str(e)}")
-            return jsonify({'error': 'Error downloading file'}), 500
+            logger.error(f"Error downloading file {file_id} as {format}: {str(e)}")
+            return jsonify({'error': 'Error converting or downloading file'}), 500
     else:
         return jsonify({'error': 'File not found'}), 404
 

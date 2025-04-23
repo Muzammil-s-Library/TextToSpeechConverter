@@ -124,9 +124,19 @@
                                     <button id="play-button" class="btn btn-primary btn-lg mb-2">
                                         <i class="fas fa-play me-2"></i>Play Audio
                                     </button>
-                                    <a id="download-link" class="btn btn-success" target="_blank">
-                                        <i class="fas fa-download me-2"></i>Download Audio
-                                    </a>
+                                    
+                                    <!-- Download options -->
+                                    <div class="btn-group mb-2" role="group">
+                                        <a id="download-link-mp3" class="btn btn-success" target="_blank">
+                                            <i class="fas fa-download me-1"></i>MP3
+                                        </a>
+                                        <a id="download-link-wav" class="btn btn-success" target="_blank">
+                                            <i class="fas fa-download me-1"></i>WAV
+                                        </a>
+                                    </div>
+                                    
+                                    <!-- Hidden default download link for backward compatibility -->
+                                    <a id="download-link" class="d-none" target="_blank"></a>
                                 </div>
                             </div>
                         </div>
