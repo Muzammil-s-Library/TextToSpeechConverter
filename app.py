@@ -38,7 +38,7 @@ def index():
 
 @app.route('/convert', methods=['POST'])
 def convert_text():
-    """Convert text to speech and return the audio file ID"""
+    """Convert text to speech and return the audio data directly as base64"""
     try:
         # Clean up old files
         cleanup_old_files()
@@ -52,7 +52,7 @@ def convert_text():
         if not text:
             return jsonify({'error': 'No text provided'}), 400
             
-        # Generate a unique file ID
+        # Generate a unique file ID for reference
         file_id = str(uuid.uuid4())
         
         logger.debug(f"Converting text to speech: {text[:30]}...")
@@ -63,16 +63,28 @@ def convert_text():
         tts.write_to_fp(mp3_fp)
         mp3_fp.seek(0)
         
+        # Get the audio data
+        audio_data = mp3_fp.getvalue()
+        
+        # Create file name
+        file_name = f"text_to_speech_{int(time.time())}.mp3"
+        
         # Store the file info with the audio data in memory
         audio_files[file_id] = {
-            'audio_data': mp3_fp.getvalue(),
-            'file_name': f"text_to_speech_{int(time.time())}.mp3",
+            'audio_data': audio_data,
+            'file_name': file_name,
             'created_at': time.time()
         }
         
+        # Create a base64 encoded version for direct embedding
+        import base64
+        audio_base64 = base64.b64encode(audio_data).decode('utf-8')
+        
         return jsonify({
             'success': True,
-            'file_id': file_id
+            'file_id': file_id,
+            'audio_base64': audio_base64,
+            'file_name': file_name
         })
         
     except Exception as e:

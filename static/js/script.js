@@ -62,8 +62,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const data = await response.json();
             
             if (response.ok && data.success) {
-                // Show success and setup audio player
-                audioController.setupAudio(data.file_id);
+                // Show success and setup audio player with the complete audio data
+                audioController.setupAudio(data);
             } else {
                 // Show error message
                 const errorMsg = data.error || 'An error occurred during conversion. Please try again.';

@@ -76,22 +76,32 @@ class AudioController {
     }
 
     /**
-     * Set up the audio player with a file ID
-     * @param {string} fileId - The ID of the audio file
+     * Set up the audio player with audio data
+     * @param {Object} audioData - The audio data object with file_id, audio_base64, etc.
      */
-    setupAudio(fileId) {
-        if (!fileId) {
-            this.showError('Invalid file ID.');
+    setupAudio(audioData) {
+        if (!audioData || !audioData.file_id) {
+            this.showError('Invalid audio data.');
             return;
         }
 
-        this.currentFileId = fileId;
+        this.currentFileId = audioData.file_id;
         
-        // Set the audio source with a cache-busting parameter to prevent caching issues
-        this.audioUrl = `/audio/${fileId}?t=${Date.now()}`;
+        // Create direct audio element from base64 data
+        if (audioData.audio_base64) {
+            // Create audio element with base64 data
+            this.audioUrl = `data:audio/mp3;base64,${audioData.audio_base64}`;
+            
+            // Load the audio data
+            this.hiddenAudio = new Audio(this.audioUrl);
+        } else {
+            // Fallback to URL
+            this.audioUrl = `/audio/${audioData.file_id}?t=${Date.now()}`;
+            this.hiddenAudio = new Audio(this.audioUrl);
+        }
         
         // Set up the download link
-        this.downloadLink.href = `/download/${fileId}`;
+        this.downloadLink.href = `/download/${audioData.file_id}`;
         
         // Show the player
         this.showPlayer();
