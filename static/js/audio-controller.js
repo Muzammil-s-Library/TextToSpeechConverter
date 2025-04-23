@@ -104,12 +104,27 @@ class AudioController {
         const downloadLinkMp3 = document.getElementById('download-link-mp3');
         const downloadLinkWav = document.getElementById('download-link-wav');
         
+        // Store the file ID in localStorage for persistence
+        if (audioData.file_id) {
+            localStorage.setItem('lastAudioFileId', audioData.file_id);
+        }
+        
         if (downloadLinkMp3) {
             downloadLinkMp3.href = `/download/${audioData.file_id}/mp3`;
+            downloadLinkMp3.addEventListener('click', (e) => {
+                // Prevent normal navigation and use a direct window.open approach
+                e.preventDefault();
+                window.open(`/download/${audioData.file_id}/mp3`, '_blank');
+            });
         }
         
         if (downloadLinkWav) {
             downloadLinkWav.href = `/download/${audioData.file_id}/wav`;
+            downloadLinkWav.addEventListener('click', (e) => {
+                // Prevent normal navigation and use a direct window.open approach
+                e.preventDefault();
+                window.open(`/download/${audioData.file_id}/wav`, '_blank');
+            });
         }
         
         // Set legacy download link (hidden but might be referenced elsewhere)

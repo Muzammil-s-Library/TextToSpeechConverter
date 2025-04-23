@@ -65,12 +65,12 @@ def convert_audio_format(audio_data, from_format='mp3', to_format='wav'):
         logger.error(f"Error converting audio format: {str(e)}")
         raise
 
-# Clean up audio files older than 30 minutes
+# Clean up audio files older than 24 hours
 def cleanup_old_files():
-    """Clean up files older than 30 minutes to prevent memory issues"""
+    """Clean up files older than 24 hours to prevent memory issues"""
     current_time = time.time()
     for file_id, file_info in list(audio_files.items()):
-        if current_time - file_info['created_at'] > 1800:  # 30 minutes
+        if current_time - file_info['created_at'] > 86400:  # 24 hours
             try:
                 del audio_files[file_id]
                 logger.debug(f"Removed old file from memory: {file_id}")
@@ -161,19 +161,26 @@ def get_audio(file_id):
 @app.route('/download/<file_id>')
 def download_audio(file_id):
     """Download the audio file in the default format (MP3)"""
+    logger.debug(f"Download request for file ID: {file_id} in default format")
+    logger.debug(f"Available audio files: {list(audio_files.keys())}")
     return download_audio_format(file_id, 'mp3')
 
 @app.route('/download/<file_id>/<format>')
 def download_audio_format(file_id, format='mp3'):
     """Download the audio file in the specified format"""
+    logger.debug(f"Download request for file ID: {file_id} in format: {format}")
+    logger.debug(f"Available audio files: {list(audio_files.keys())}")
+    
     if file_id in audio_files:
         if format not in AUDIO_FORMATS:
+            logger.warning(f"Unsupported format requested: {format}")
             return jsonify({'error': f'Unsupported format: {format}'}), 400
             
         file_info = audio_files[file_id]
         audio_data = file_info['audio_data']
         
         try:
+            logger.debug(f"Converting audio from mp3 to {format}")
             # The original format is MP3 (from gTTS)
             converted_data, mimetype = convert_audio_format(
                 audio_data, 
@@ -186,6 +193,7 @@ def download_audio_format(file_id, format='mp3'):
             file_extension = AUDIO_FORMATS[format]['extension']
             file_name = f"{base_name}{file_extension}"
             
+            logger.debug(f"Sending file '{file_name}' with mimetype '{mimetype}'")
             # Create the response
             response = app.response_class(
                 converted_data,
@@ -200,17 +208,18 @@ def download_audio_format(file_id, format='mp3'):
             logger.error(f"Error downloading file {file_id} as {format}: {str(e)}")
             return jsonify({'error': 'Error converting or downloading file'}), 500
     else:
+        logger.error(f"File ID not found: {file_id}")
         return jsonify({'error': 'File not found'}), 404
 
 @app.teardown_appcontext
 def cleanup_on_shutdown(error):
-    """Clear memory when the app shuts down"""
+    """Perform necessary cleanup when the app shuts down"""
     try:
-        # Clear the audio files from memory
-        audio_files.clear()
-        logger.debug("Cleared audio files from memory")
+        # Clean up very old files only
+        cleanup_old_files()
+        logger.debug("Performed cleanup at shutdown")
     except Exception as e:
-        logger.error(f"Error clearing memory: {str(e)}")
+        logger.error(f"Error during shutdown cleanup: {str(e)}")
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
