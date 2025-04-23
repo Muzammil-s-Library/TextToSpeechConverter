@@ -81,8 +81,8 @@ class AudioController {
 
         this.currentFileId = fileId;
         
-        // Set the audio source
-        const audioUrl = `/audio/${fileId}`;
+        // Set the audio source with a cache-busting parameter to prevent caching issues
+        const audioUrl = `/audio/${fileId}?t=${Date.now()}`;
         this.audioPlayer.src = audioUrl;
         
         // Set up the download link
@@ -94,10 +94,12 @@ class AudioController {
         // Add event listeners for audio playback
         this.setupAudioEvents();
         
-        // Autoplay the audio (with user interaction already happened)
-        this.audioPlayer.play().catch(error => {
-            console.log('Autoplay prevented:', error);
-        });
+        // We won't autoplay - let the user click play instead
+        // Just show a message to indicate audio is ready
+        const waveEl = document.querySelector('.audio-wave');
+        if (waveEl) {
+            waveEl.innerHTML = '<i class="fas fa-music fa-4x text-primary"></i>';
+        }
     }
 
     /**
