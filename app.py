@@ -16,27 +16,20 @@ logger = logging.getLogger(__name__)
 app = Flask(__name__)
 app.secret_key = os.environ.get("SESSION_SECRET", "dev-secret-key")
 
-# Create a temporary directory to store audio files
-TEMP_DIR = tempfile.mkdtemp()
-logger.debug(f"Created temporary directory: {TEMP_DIR}")
-
-# Store user files in memory for quick access
+# Store audio file data in memory
 audio_files = {}
 
-# Clean up temporary files older than 30 minutes
+# Clean up audio files older than 30 minutes
 def cleanup_old_files():
-    """Clean up files older than 30 minutes to prevent storage issues"""
+    """Clean up files older than 30 minutes to prevent memory issues"""
     current_time = time.time()
     for file_id, file_info in list(audio_files.items()):
         if current_time - file_info['created_at'] > 1800:  # 30 minutes
             try:
-                file_path = file_info['file_path']
-                if os.path.exists(file_path):
-                    os.remove(file_path)
                 del audio_files[file_id]
-                logger.debug(f"Removed old file: {file_id}")
+                logger.debug(f"Removed old file from memory: {file_id}")
             except Exception as e:
-                logger.error(f"Error removing file {file_id}: {e}")
+                logger.error(f"Error removing file from memory: {file_id}: {e}")
 
 @app.route('/')
 def index():
@@ -62,18 +55,17 @@ def convert_text():
         # Generate a unique file ID
         file_id = str(uuid.uuid4())
         
-        # Create a temporary file path
-        file_path = os.path.join(TEMP_DIR, f"{file_id}.mp3")
-        
         logger.debug(f"Converting text to speech: {text[:30]}...")
         
-        # Convert text to speech
+        # Convert text to speech and store in BytesIO
         tts = gTTS(text=text, lang=language, slow=slow_speed)
-        tts.save(file_path)
+        mp3_fp = BytesIO()
+        tts.write_to_fp(mp3_fp)
+        mp3_fp.seek(0)
         
-        # Store the file info
+        # Store the file info with the audio data in memory
         audio_files[file_id] = {
-            'file_path': file_path,
+            'audio_data': mp3_fp.getvalue(),
             'file_name': f"text_to_speech_{int(time.time())}.mp3",
             'created_at': time.time()
         }
@@ -91,10 +83,10 @@ def convert_text():
 def get_audio(file_id):
     """Stream the audio file for playback"""
     if file_id in audio_files:
-        file_path = audio_files[file_id]['file_path']
+        audio_data = audio_files[file_id]['audio_data']
         try:
             return send_file(
-                file_path, 
+                BytesIO(audio_data), 
                 mimetype='audio/mp3',
                 as_attachment=False
             )
@@ -109,11 +101,11 @@ def download_audio(file_id):
     """Download the audio file"""
     if file_id in audio_files:
         file_info = audio_files[file_id]
-        file_path = file_info['file_path']
+        audio_data = file_info['audio_data']
         file_name = file_info['file_name']
         try:
             return send_file(
-                file_path, 
+                BytesIO(audio_data), 
                 mimetype='audio/mp3',
                 as_attachment=True,
                 download_name=file_name
@@ -125,13 +117,14 @@ def download_audio(file_id):
         return jsonify({'error': 'File not found'}), 404
 
 @app.teardown_appcontext
-def cleanup_temp_dir(error):
-    """Clean up the temporary directory when the app shuts down"""
+def cleanup_on_shutdown(error):
+    """Clear memory when the app shuts down"""
     try:
-        shutil.rmtree(TEMP_DIR)
-        logger.debug(f"Removed temporary directory: {TEMP_DIR}")
+        # Clear the audio files from memory
+        audio_files.clear()
+        logger.debug("Cleared audio files from memory")
     except Exception as e:
-        logger.error(f"Error removing temporary directory: {str(e)}")
+        logger.error(f"Error clearing memory: {str(e)}")
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
