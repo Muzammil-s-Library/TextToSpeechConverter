@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Emergency Dispatch System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="admin-styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Admin Navigation -->
+    <nav class="admin-navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-ambulance"></i>
+                <span>Admin Dashboard</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#dashboard" class="nav-link active">Dashboard</a></li>
+                <li><a href="#ambulances" class="nav-link">Ambulances</a></li>
+                <li><a href="#drivers" class="nav-link">Drivers</a></li>
+                <li><a href="#requests" class="nav-link">Requests</a></li>
+                <li><a href="#monitoring" class="nav-link">Monitoring</a></li>
+                <li><a href="#communication" class="nav-link">Communication</a></li>
+                <li><a href="index.html" class="nav-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="admin-section active">
+        <div class="container">
+            <h1>Admin Dashboard</h1>
+            
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-ambulance"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalAmbulances">25</h3>
+                        <p>Total Ambulances</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="totalDrivers">18</h3>
+                        <p>Active Drivers</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="activeRequests">7</h3>
+                        <p>Active Requests</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="avgResponse">8.5</h3>
+                        <p>Avg Response (min)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h2>Quick Actions</h2>
+                <div class="actions-grid">
+                    <button class="action-btn" onclick="openAddAmbulance()">
+                        <i class="fas fa-plus"></i>
+                        Add Ambulance
+                    </button>
+                    <button class="action-btn" onclick="openAddDriver()">
+                        <i class="fas fa-user-plus"></i>
+                        Add Driver
+                    </button>
+                    <button class="action-btn" onclick="openDispatchControl()">
+                        <i class="fas fa-route"></i>
+                        Dispatch Control
+                    </button>
+                    <button class="action-btn" onclick="openCommunication()">
+                        <i class="fas fa-comments"></i>
+                        Send Message
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="recent-activity">
+                <h2>Recent Activity</h2>
+                <div class="activity-list">
+                    <div class="activity-item">
+                        <div class="activity-icon emergency">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="activity-content">
+                            <h4>Emergency Request #ER001</h4>
+                            <p>New emergency request received from Downtown Area</p>
+                            <span class="activity-time">2 minutes ago</span>
+                        </div>
+                        <div class="activity-status">
+                            <span class="status pending">Pending</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="activity-content">
+                            <h4>Ambulance #AMB003</h4>
+                            <p>Successfully arrived at pickup location</p>
+                            <span class="activity-time">15 minutes ago</span>
+                        </div>
+                        <div class="activity-status">
+                            <span class="status completed">Completed</span>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon info">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="activity-content">
+                            <h4>Driver Update</h4>
+                            <p>Driver Sarah Johnson completed shift</p>
+                            <span class="activity-time">1 hour ago</span>
+                        </div>
+                        <div class="activity-status">
+                            <span class="status info">Info</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ambulances Section -->
+    <section id="ambulances" class="admin-section">
+        <div class="container">
+            <h1>Ambulance Management</h1>
+            
+            <div class="section-header">
+                <div class="search-filter">
+                    <input type="text" placeholder="Search ambulances..." id="ambulanceSearch">
+                    <select id="ambulanceFilter">
+                        <option value="">All Types</option>
+                        <option value="BLS">Basic Life Support</option>
+                        <option value="ALS">Advanced Life Support</option>
+                        <option value="Neonatal">Neonatal</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="openAddAmbulance()">
+                    <i class="fas fa-plus"></i> Add Ambulance
+                </button>
+            </div>
+
+            <div class="ambulances-grid" id="ambulancesGrid">
+                <!-- Ambulance cards will be populated here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Drivers Section -->
+    <section id="drivers" class="admin-section">
+        <div class="container">
+            <h1>Driver Management</h1>
+            
+            <div class="section-header">
+                <div class="search-filter">
+                    <input type="text" placeholder="Search drivers..." id="driverSearch">
+                    <select id="driverFilter">
+                        <option value="">All Specializations</option>
+                        <option value="Emergency">Emergency Response</option>
+                        <option value="Medical">Medical Transport</option>
+                        <option value="Critical">Critical Care</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" onclick="openAddDriver()">
+                    <i class="fas fa-plus"></i> Add Driver
+                </button>
+            </div>
+
+            <div class="drivers-grid" id="driversGrid">
+                <!-- Driver cards will be populated here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Requests Section -->
+    <section id="requests" class="admin-section">
+        <div class="container">
+            <h1>Emergency Requests</h1>
+            
+            <div class="section-header">
+                <div class="search-filter">
+                    <input type="text" placeholder="Search requests..." id="requestSearch">
+                    <select id="requestFilter">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="dispatched">Dispatched</option>
+                        <option value="en-route">En Route</option>
+                        <option value="arrived">Arrived</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="requests-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Type</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Assigned Ambulance</th>
+                            <th>Driver</th>
+                            <th>ETA</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="requestsTableBody">
+                        <!-- Request rows will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Monitoring Section -->
+    <section id="monitoring" class="admin-section">
+        <div class="container">
+            <h1>Real-time Monitoring</h1>
+            
+            <div class="monitoring-grid">
+                <div class="monitoring-card">
+                    <h3>Live Map</h3>
+                    <div class="map-container">
+                        <div class="map-placeholder">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <p>Interactive GPS Map</p>
+                            <small>All ambulances and active requests</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="monitoring-card">
+                    <h3>Active Requests</h3>
+                    <div class="active-requests-list" id="activeRequestsList">
+                        <!-- Active requests will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="monitoring-card">
+                    <h3>Ambulance Status</h3>
+                    <div class="ambulance-status-list" id="ambulanceStatusList">
+                        <!-- Ambulance statuses will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Communication Section -->
+    <section id="communication" class="admin-section">
+        <div class="container">
+            <h1>Communication Center</h1>
+            
+            <div class="communication-grid">
+                <div class="communication-card">
+                    <h3>Send Message</h3>
+                    <form class="message-form">
+                        <div class="form-group">
+                            <label for="messageRecipient">Recipient</label>
+                            <select id="messageRecipient" required>
+                                <option value="">Select Recipient</option>
+                                <option value="all-drivers">All Drivers</option>
+                                <option value="all-emts">All EMTs</option>
+                                <option value="specific-driver">Specific Driver</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="messageSubject">Subject</label>
+                            <input type="text" id="messageSubject" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="messageContent">Message</label>
+                            <textarea id="messageContent" rows="5" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Send Message</button>
+                    </form>
+                </div>
+                
+                <div class="communication-card">
+                    <h3>Message History</h3>
+                    <div class="message-history" id="messageHistory">
+                        <!-- Message history will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Add Ambulance Modal -->
+    <div id="addAmbulanceModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Add New Ambulance</h2>
+            <form id="addAmbulanceForm">
+                <div class="form-group">
+                    <label for="ambulanceId">Ambulance ID</label>
+                    <input type="text" id="ambulanceId" name="ambulanceId" required>
+                </div>
+                <div class="form-group">
+                    <label for="ambulanceType">Type</label>
+                    <select id="ambulanceType" name="ambulanceType" required>
+                        <option value="">Select Type</option>
+                        <option value="BLS">Basic Life Support</option>
+                        <option value="ALS">Advanced Life Support</option>
+                        <option value="Neonatal">Neonatal</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="ambulanceCapacity">Capacity</label>
+                    <input type="number" id="ambulanceCapacity" name="ambulanceCapacity" min="1" max="10" required>
+                </div>
+                <div class="form-group">
+                    <label for="ambulanceEquipment">Equipment</label>
+                    <textarea id="ambulanceEquipment" name="ambulanceEquipment" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="ambulanceStatus">Status</label>
+                    <select id="ambulanceStatus" name="ambulanceStatus" required>
+                        <option value="available">Available</option>
+                        <option value="maintenance">Maintenance</option>
+                        <option value="out-of-service">Out of Service</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Ambulance</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Driver Modal -->
+    <div id="addDriverModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Add New Driver</h2>
+            <form id="addDriverForm">
+                <div class="form-group">
+                    <label for="driverName">Full Name</label>
+                    <input type="text" id="driverName" name="driverName" required>
+                </div>
+                <div class="form-group">
+                    <label for="driverEmail">Email</label>
+                    <input type="email" id="driverEmail" name="driverEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="driverPhone">Phone</label>
+                    <input type="tel" id="driverPhone" name="driverPhone" required>
+                </div>
+                <div class="form-group">
+                    <label for="driverLicense">License Number</label>
+                    <input type="text" id="driverLicense" name="driverLicense" required>
+                </div>
+                <div class="form-group">
+                    <label for="driverSpecialization">Specialization</label>
+                    <select id="driverSpecialization" name="driverSpecialization" required>
+                        <option value="">Select Specialization</option>
+                        <option value="Emergency">Emergency Response</option>
+                        <option value="Medical">Medical Transport</option>
+                        <option value="Critical">Critical Care</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="driverExperience">Years of Experience</label>
+                    <input type="number" id="driverExperience" name="driverExperience" min="0" max="50" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Driver</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dispatch Control Modal -->
+    <div id="dispatchControlModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Dispatch Control</h2>
+            <div class="dispatch-control">
+                <div class="pending-requests">
+                    <h3>Pending Requests</h3>
+                    <div id="pendingRequestsList">
+                        <!-- Pending requests will be populated here -->
+                    </div>
+                </div>
+                <div class="available-ambulances">
+                    <h3>Available Ambulances</h3>
+                    <div id="availableAmbulancesList">
+                        <!-- Available ambulances will be populated here -->
+                    </div>
+                </div>
+                <div class="dispatch-actions">
+                    <h3>Dispatch Actions</h3>
+                    <div class="dispatch-form">
+                        <div class="form-group">
+                            <label for="dispatchRequest">Select Request</label>
+                            <select id="dispatchRequest" required>
+                                <option value="">Choose a request</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="dispatchAmbulance">Select Ambulance</label>
+                            <select id="dispatchAmbulance" required>
+                                <option value="">Choose an ambulance</option>
+                            </select>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="dispatchAmbulance()">Dispatch</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin-script.js"></script>
+</body>
+</html>
