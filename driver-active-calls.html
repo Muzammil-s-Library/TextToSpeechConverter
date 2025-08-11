@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Active Calls - Driver Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="driver-styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+    <!-- Driver Navigation -->
+    <nav class="driver-navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-ambulance"></i>
+                <span>Driver Dashboard</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="driver-dashboard.html" class="nav-link">Dashboard</a></li>
+                <li class="active"><a href="driver-active-calls.html" class="nav-link">Active Calls</a></li>
+                <li><a href="driver-patient-info.html" class="nav-link">Patient Info</a></li>
+                <li><a href="driver-status-updates.html" class="nav-link">Status Updates</a></li>
+                <li><a href="driver-navigation.html" class="nav-link">Navigation</a></li>
+                <li><a href="index.html" class="nav-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="driver-main">
+        <div class="page-header">
+            <h1>Active Emergency Calls</h1>
+            <p>Manage and respond to emergency calls</p>
+        </div>
+
+        <!-- Call Statistics -->
+        <div class="call-stats">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-phone"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalCalls">5</h3>
+                    <p>Total Calls</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="activeCalls">2</h3>
+                    <p>Active Calls</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-route"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="enRoute">1</h3>
+                    <p>En Route</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="completedCalls">3</h3>
+                    <p>Completed</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call Filters -->
+        <div class="call-filters">
+            <div class="filter-group">
+                <label for="statusFilter">Status:</label>
+                <select id="statusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="new">New</option>
+                    <option value="assigned">Assigned</option>
+                    <option value="en-route">En Route</option>
+                    <option value="arrived">Arrived</option>
+                    <option value="transporting">Transporting</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="priorityFilter">Priority:</label>
+                <select id="priorityFilter">
+                    <option value="">All Priorities</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="emergency">Emergency</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="searchCalls">Search:</label>
+                <input type="text" id="searchCalls" placeholder="Search calls...">
+            </div>
+        </div>
+
+        <!-- Active Calls Table -->
+        <div class="calls-table-container">
+            <table class="calls-table">
+                <thead>
+                    <tr>
+                        <th>Call ID</th>
+                        <th>Patient</th>
+                        <th>Location</th>
+                        <th>Type</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>ETA</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="callsTableBody">
+                    <!-- Calls will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h3>Quick Actions</h3>
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="openModal('newCallModal')">
+                    <i class="fas fa-plus"></i> New Call
+                </button>
+                <button class="btn btn-secondary" onclick="refreshCalls()">
+                    <i class="fas fa-sync"></i> Refresh
+                </button>
+                <button class="btn btn-info" onclick="exportCalls()">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- New Call Modal -->
+    <div id="newCallModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Emergency Call</h3>
+                <span class="close" onclick="closeModal('newCallModal')">&times;</span>
+            </div>
+            <form action="/driver/calls/create" method="POST">
+                <div class="form-group">
+                    <label for="callPatientName">Patient Name</label>
+                    <input type="text" id="callPatientName" name="patientName" required>
+                </div>
+                <div class="form-group">
+                    <label for="callLocation">Location</label>
+                    <input type="text" id="callLocation" name="location" required>
+                </div>
+                <div class="form-group">
+                    <label for="callType">Emergency Type</label>
+                    <select id="callType" name="emergencyType" required>
+                        <option value="">Select Type</option>
+                        <option value="cardiac">Cardiac</option>
+                        <option value="trauma">Trauma</option>
+                        <option value="respiratory">Respiratory</option>
+                        <option value="neurological">Neurological</option>
+                        <option value="pediatric">Pediatric</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="callPriority">Priority</label>
+                    <select id="callPriority" name="priority" required>
+                        <option value="">Select Priority</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="emergency">Emergency</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="callDescription">Description</label>
+                    <textarea id="callDescription" name="description" placeholder="Describe the emergency..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('newCallModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Call</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Call Details Modal -->
+    <div id="callDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Call Details</h3>
+                <span class="close" onclick="closeModal('callDetailsModal')">&times;</span>
+            </div>
+            <div class="call-details-content">
+                <div class="detail-section">
+                    <h4>Patient Information</h4>
+                    <p><strong>Name:</strong> <span id="detailPatientName"></span></p>
+                    <p><strong>Age:</strong> <span id="detailPatientAge"></span></p>
+                    <p><strong>Gender:</strong> <span id="detailPatientGender"></span></p>
+                    <p><strong>Medical History:</strong> <span id="detailMedicalHistory"></span></p>
+                </div>
+                <div class="detail-section">
+                    <h4>Emergency Details</h4>
+                    <p><strong>Type:</strong> <span id="detailEmergencyType"></span></p>
+                    <p><strong>Priority:</strong> <span id="detailPriority"></span></p>
+                    <p><strong>Description:</strong> <span id="detailDescription"></span></p>
+                    <p><strong>Location:</strong> <span id="detailLocation"></span></p>
+                </div>
+                <div class="detail-section">
+                    <h4>Status Information</h4>
+                    <p><strong>Status:</strong> <span id="detailStatus"></span></p>
+                    <p><strong>Assigned To:</strong> <span id="detailAssignedTo"></span></p>
+                    <p><strong>ETA:</strong> <span id="detailETA"></span></p>
+                    <p><strong>Created:</strong> <span id="detailCreated"></span></p>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="updateCallStatus('en-route')">
+                    <i class="fas fa-route"></i> Start Route
+                </button>
+                <button class="btn btn-success" onclick="updateCallStatus('arrived')">
+                    <i class="fas fa-check"></i> Arrived
+                </button>
+                <button class="btn btn-info" onclick="updateCallStatus('transporting')">
+                    <i class="fas fa-ambulance"></i> Transporting
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Update Modal -->
+    <div id="statusUpdateModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Update Call Status</h3>
+                <span class="close" onclick="closeModal('statusUpdateModal')">&times;</span>
+            </div>
+            <form action="/driver/calls/status/update" method="POST">
+                <div class="form-group">
+                    <label for="statusUpdateCallId">Call ID</label>
+                    <input type="text" id="statusUpdateCallId" name="callId" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="statusUpdateNewStatus">New Status</label>
+                    <select id="statusUpdateNewStatus" name="newStatus" required>
+                        <option value="">Select Status</option>
+                        <option value="en-route">En Route</option>
+                        <option value="arrived">Arrived at Scene</option>
+                        <option value="transporting">Transporting Patient</option>
+                        <option value="at-hospital">At Hospital</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="statusUpdateNotes">Notes</label>
+                    <textarea id="statusUpdateNotes" name="notes" placeholder="Additional notes..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('statusUpdateModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Status</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="driver-active-calls.js"></script>
+</body>
+</html>

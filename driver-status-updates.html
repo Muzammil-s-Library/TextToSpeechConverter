@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status Updates - Driver Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="driver-styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+    <!-- Driver Navigation -->
+    <nav class="driver-navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-ambulance"></i>
+                <span>Driver Dashboard</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="driver-dashboard.html" class="nav-link">Dashboard</a></li>
+                <li><a href="driver-active-calls.html" class="nav-link">Active Calls</a></li>
+                <li><a href="driver-patient-info.html" class="nav-link">Patient Info</a></li>
+                <li class="active"><a href="driver-status-updates.html" class="nav-link">Status Updates</a></li>
+                <li><a href="driver-navigation.html" class="nav-link">Navigation</a></li>
+                <li><a href="index.html" class="nav-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="driver-main">
+        <div class="page-header">
+            <h1>Status Updates</h1>
+            <p>Manage your current status and provide real-time updates</p>
+        </div>
+
+        <!-- Current Status Overview -->
+        <div class="status-overview-section">
+            <div class="status-card current-status">
+                <div class="status-header">
+                    <h3>Current Status</h3>
+                    <span class="status-indicator available"></span>
+                </div>
+                <div class="status-content">
+                    <div class="status-item">
+                        <i class="fas fa-user"></i>
+                        <span>Driver: John Doe</span>
+                    </div>
+                    <div class="status-item">
+                        <i class="fas fa-ambulance"></i>
+                        <span>Vehicle: AMB-001</span>
+                    </div>
+                    <div class="status-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Location: Downtown Area</span>
+                    </div>
+                    <div class="status-item">
+                        <i class="fas fa-clock"></i>
+                        <span>Shift: Day Shift (6 AM - 6 PM)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="status-card quick-actions">
+                <div class="status-header">
+                    <h3>Quick Actions</h3>
+                </div>
+                <div class="status-content">
+                    <button onclick="updateStatus('available')" class="btn btn-success btn-full">
+                        <i class="fas fa-check-circle"></i> Available
+                    </button>
+                    <button onclick="updateStatus('busy')" class="btn btn-warning btn-full">
+                        <i class="fas fa-clock"></i> Busy
+                    </button>
+                    <button onclick="updateStatus('offline')" class="btn btn-danger btn-full">
+                        <i class="fas fa-power-off"></i> Offline
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Update Form -->
+        <div class="status-update-form-section">
+            <div class="form-card">
+                <h3>Send Status Update</h3>
+                <form action="/driver/status/update" method="POST">
+                    <div class="form-group">
+                        <label for="statusType">Status Type</label>
+                        <select id="statusType" name="statusType" required>
+                            <option value="">Select Status</option>
+                            <option value="en-route">En Route to Call</option>
+                            <option value="on-scene">On Scene</option>
+                            <option value="transporting">Transporting Patient</option>
+                            <option value="at-hospital">At Hospital</option>
+                            <option value="returning">Returning to Station</option>
+                            <option value="available">Available for Next Call</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="statusMessage">Message</label>
+                        <textarea id="statusMessage" name="statusMessage" rows="3" placeholder="Provide additional details about your status..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="estimatedTime">Estimated Time (minutes)</label>
+                        <input type="number" id="estimatedTime" name="estimatedTime" min="1" max="120" placeholder="15">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location">Current Location</label>
+                        <input type="text" id="location" name="location" placeholder="Enter your current location">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i class="fas fa-paper-plane"></i> Send Update
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Recent Status Updates -->
+        <div class="recent-updates-section">
+            <div class="section-header">
+                <h3>Recent Status Updates</h3>
+                <button onclick="refreshStatusUpdates()" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            
+            <div class="status-updates-list" id="statusUpdatesList">
+                <!-- Status updates will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Emergency Status -->
+        <div class="emergency-status-section">
+            <div class="emergency-card">
+                <h3>Emergency Status</h3>
+                <p>Use these buttons for urgent situations that require immediate attention</p>
+                
+                <div class="emergency-buttons">
+                    <button onclick="openEmergencyModal('backup')" class="btn btn-warning btn-lg">
+                        <i class="fas fa-exclamation-triangle"></i> Request Backup
+                    </button>
+                    <button onclick="openEmergencyModal('medical')" class="btn btn-danger btn-lg">
+                        <i class="fas fa-plus"></i> Medical Emergency
+                    </button>
+                    <button onclick="openEmergencyModal('vehicle')" class="btn btn-danger btn-lg">
+                        <i class="fas fa-car"></i> Vehicle Issue
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Emergency Backup Modal -->
+    <div id="emergencyBackupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Request Emergency Backup</h3>
+                <span class="close" onclick="closeModal('emergencyBackupModal')">&times;</span>
+            </div>
+            <form action="/driver/emergency/backup" method="POST">
+                <div class="form-group">
+                    <label for="backupType">Backup Type</label>
+                    <select id="backupType" name="backupType" required>
+                        <option value="">Select Backup Type</option>
+                        <option value="medical">Medical Backup</option>
+                        <option value="police">Police Backup</option>
+                        <option value="fire">Fire Department</option>
+                        <option value="additional-ambulance">Additional Ambulance</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="backupReason">Reason for Backup</label>
+                    <textarea id="backupReason" name="backupReason" rows="3" required placeholder="Describe why backup is needed..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="backupLocation">Location</label>
+                    <input type="text" id="backupLocation" name="backupLocation" required placeholder="Current location">
+                </div>
+                
+                <div class="form-group">
+                    <label for="backupPriority">Priority Level</label>
+                    <select id="backupPriority" name="backupPriority" required>
+                        <option value="high">High</option>
+                        <option value="critical">Critical</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-danger btn-full">
+                    <i class="fas fa-exclamation-triangle"></i> Request Backup
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Medical Emergency Modal -->
+    <div id="medicalEmergencyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Report Medical Emergency</h3>
+                <span class="close" onclick="closeModal('medicalEmergencyModal')">&times;</span>
+            </div>
+            <form action="/driver/emergency/medical" method="POST">
+                <div class="form-group">
+                    <label for="emergencyType">Emergency Type</label>
+                    <select id="emergencyType" name="emergencyType" required>
+                        <option value="">Select Emergency Type</option>
+                        <option value="cardiac">Cardiac Arrest</option>
+                        <option value="trauma">Trauma</option>
+                        <option value="respiratory">Respiratory Distress</option>
+                        <option value="stroke">Stroke</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="patientCondition">Patient Condition</label>
+                    <textarea id="patientCondition" name="patientCondition" rows="3" required placeholder="Describe patient's current condition..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="emergencyLocation">Emergency Location</label>
+                    <input type="text" id="emergencyLocation" name="emergencyLocation" required placeholder="Location of emergency">
+                </div>
+                
+                <div class="form-group">
+                    <label for="estimatedArrival">Estimated Arrival Time</label>
+                    <input type="number" id="estimatedArrival" name="estimatedArrival" min="1" max="60" required placeholder="Minutes">
+                </div>
+                
+                <button type="submit" class="btn btn-danger btn-full">
+                    <i class="fas fa-plus"></i> Report Emergency
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Vehicle Issue Modal -->
+    <div id="vehicleIssueModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Report Vehicle Issue</h3>
+                <span class="close" onclick="closeModal('vehicleIssueModal')">&times;</span>
+            </div>
+            <form action="/driver/emergency/vehicle" method="POST">
+                <div class="form-group">
+                    <label for="issueType">Issue Type</label>
+                    <select id="issueType" name="issueType" required>
+                        <option value="">Select Issue Type</option>
+                        <option value="mechanical">Mechanical Failure</option>
+                        <option value="electrical">Electrical Issue</option>
+                        <option value="fuel">Fuel Problem</option>
+                        <option value="tire">Tire Issue</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="issueDescription">Issue Description</label>
+                    <textarea id="issueDescription" name="issueDescription" rows="3" required placeholder="Describe the vehicle issue..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="issueLocation">Current Location</label>
+                    <input type="text" id="issueLocation" name="issueLocation" required placeholder="Current location">
+                </div>
+                
+                <div class="form-group">
+                    <label for="issueSeverity">Severity Level</label>
+                    <select id="issueSeverity" name="issueSeverity" required>
+                        <option value="minor">Minor - Can continue with caution</option>
+                        <option value="moderate">Moderate - Limited functionality</option>
+                        <option value="severe">Severe - Cannot continue</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-danger btn-full">
+                    <i class="fas fa-car"></i> Report Issue
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="driver-status-updates.js"></script>
+</body>
+</html>

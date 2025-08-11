@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navigation - Driver Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="driver-styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+    <!-- Driver Navigation -->
+    <nav class="driver-navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-ambulance"></i>
+                <span>Driver Dashboard</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="driver-dashboard.html" class="nav-link">Dashboard</a></li>
+                <li><a href="driver-active-calls.html" class="nav-link">Active Calls</a></li>
+                <li><a href="driver-patient-info.html" class="nav-link">Patient Info</a></li>
+                <li><a href="driver-status-updates.html" class="nav-link">Status Updates</a></li>
+                <li class="active"><a href="driver-navigation.html" class="nav-link">Navigation</a></li>
+                <li><a href="index.html" class="nav-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="driver-main">
+        <div class="page-header">
+            <h1>Navigation & Route Planning</h1>
+            <p>Plan routes, view traffic conditions, and manage navigation settings</p>
+        </div>
+
+        <!-- Current Location & Destination -->
+        <div class="location-section">
+            <div class="location-card current-location">
+                <div class="location-header">
+                    <h3>Current Location</h3>
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div class="location-content">
+                    <p class="location-address">Downtown Area, Central Station</p>
+                    <p class="location-coordinates">40.7128° N, 74.0060° W</p>
+                    <button onclick="updateCurrentLocation()" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-sync-alt"></i> Update Location
+                    </button>
+                </div>
+            </div>
+
+            <div class="location-card destination">
+                <div class="location-header">
+                    <h3>Current Destination</h3>
+                    <i class="fas fa-flag-checkered"></i>
+                </div>
+                <div class="location-content">
+                    <p class="destination-address">123 Main Street, Downtown</p>
+                    <p class="destination-type">Emergency Call - Cardiac Arrest</p>
+                    <p class="destination-eta">ETA: 8 minutes</p>
+                    <button onclick="changeDestination()" class="btn btn-primary btn-sm">
+                        <i class="fas fa-edit"></i> Change Destination
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Route Information -->
+        <div class="route-section">
+            <div class="route-card">
+                <h3>Route Information</h3>
+                <div class="route-details">
+                    <div class="route-item">
+                        <i class="fas fa-route"></i>
+                        <span>Distance: 2.3 miles</span>
+                    </div>
+                    <div class="route-item">
+                        <i class="fas fa-clock"></i>
+                        <span>Duration: 8 minutes</span>
+                    </div>
+                    <div class="route-item">
+                        <i class="fas fa-traffic-light"></i>
+                        <span>Traffic: Moderate</span>
+                    </div>
+                    <div class="route-item">
+                        <i class="fas fa-gas-pump"></i>
+                        <span>Fuel: 85%</span>
+                    </div>
+                </div>
+                
+                <div class="route-actions">
+                    <button onclick="startNavigation()" class="btn btn-success btn-full">
+                        <i class="fas fa-play"></i> Start Navigation
+                    </button>
+                    <button onclick="recalculateRoute()" class="btn btn-secondary btn-full">
+                        <i class="fas fa-route"></i> Recalculate Route
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Route Planning -->
+        <div class="route-planning-section">
+            <div class="planning-card">
+                <h3>Plan New Route</h3>
+                <form action="/driver/navigation/plan-route" method="POST">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="startLocation">Start Location</label>
+                            <input type="text" id="startLocation" name="startLocation" placeholder="Enter start location" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="endLocation">End Location</label>
+                            <input type="text" id="endLocation" name="endLocation" placeholder="Enter destination" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="routeType">Route Type</label>
+                            <select id="routeType" name="routeType" required>
+                                <option value="">Select Route Type</option>
+                                <option value="fastest">Fastest Route</option>
+                                <option value="shortest">Shortest Distance</option>
+                                <option value="avoid-tolls">Avoid Tolls</option>
+                                <option value="avoid-highways">Avoid Highways</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="departureTime">Departure Time</label>
+                            <input type="datetime-local" id="departureTime" name="departureTime">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i class="fas fa-route"></i> Plan Route
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Traffic Information -->
+        <div class="traffic-section">
+            <div class="traffic-card">
+                <h3>Traffic Conditions</h3>
+                <div class="traffic-overview">
+                    <div class="traffic-item">
+                        <span class="traffic-label">Current Route</span>
+                        <span class="traffic-status moderate">Moderate</span>
+                    </div>
+                    <div class="traffic-item">
+                        <span class="traffic-label">Downtown Area</span>
+                        <span class="traffic-status heavy">Heavy</span>
+                    </div>
+                    <div class="traffic-item">
+                        <span class="traffic-label">Highway Access</span>
+                        <span class="traffic-status light">Light</span>
+                    </div>
+                    <div class="traffic-item">
+                        <span class="traffic-label">City Center</span>
+                        <span class="traffic-status moderate">Moderate</span>
+                    </div>
+                </div>
+                
+                <button onclick="refreshTrafficInfo()" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-sync-alt"></i> Refresh Traffic
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Settings -->
+        <div class="navigation-settings-section">
+            <div class="settings-card">
+                <h3>Navigation Settings</h3>
+                <form action="/driver/navigation/settings" method="POST">
+                    <div class="form-group">
+                        <label for="voiceGuidance">Voice Guidance</label>
+                        <select id="voiceGuidance" name="voiceGuidance" required>
+                            <option value="enabled">Enabled</option>
+                            <option value="disabled">Disabled</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="trafficAlerts">Traffic Alerts</label>
+                        <select id="trafficAlerts" name="trafficAlerts" required>
+                            <option value="enabled">Enabled</option>
+                            <option value="disabled">Disabled</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="speedAlerts">Speed Alerts</label>
+                        <select id="speedAlerts" name="speedAlerts" required>
+                            <option value="enabled">Enabled</option>
+                            <option value="disabled">Disabled</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="autoReroute">Auto Reroute</label>
+                        <select id="autoReroute" name="autoReroute" required>
+                            <option value="enabled">Enabled</option>
+                            <option value="disabled">Disabled</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i class="fas fa-save"></i> Save Settings
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Recent Routes -->
+        <div class="recent-routes-section">
+            <div class="section-header">
+                <h3>Recent Routes</h3>
+                <button onclick="clearRouteHistory()" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-trash"></i> Clear History
+                </button>
+            </div>
+            
+            <div class="recent-routes-list" id="recentRoutesList">
+                <!-- Recent routes will be populated by JavaScript -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Change Destination Modal -->
+    <div id="changeDestinationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Change Destination</h3>
+                <span class="close" onclick="closeModal('changeDestinationModal')">&times;</span>
+            </div>
+            <form action="/driver/navigation/change-destination" method="POST">
+                <div class="form-group">
+                    <label for="newDestination">New Destination</label>
+                    <input type="text" id="newDestination" name="newDestination" placeholder="Enter new destination" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="destinationReason">Reason for Change</label>
+                    <textarea id="destinationReason" name="destinationReason" rows="3" placeholder="Why are you changing destination?"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="newPriority">Priority Level</label>
+                    <select id="newPriority" name="newPriority" required>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="critical">Critical</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-full">
+                    <i class="fas fa-flag-checkered"></i> Update Destination
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Route Details Modal -->
+    <div id="routeDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Route Details</h3>
+                <span class="close" onclick="closeModal('routeDetailsModal')">&times;</span>
+            </div>
+            <div class="route-details-content">
+                <div class="route-summary">
+                    <h4>Route Summary</h4>
+                    <div class="summary-item">
+                        <span class="label">Start:</span>
+                        <span class="value" id="routeStartLocation">Downtown Area</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">End:</span>
+                        <span class="value" id="routeEndLocation">123 Main Street</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Distance:</span>
+                        <span class="value" id="routeDistance">2.3 miles</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Duration:</span>
+                        <span class="value" id="routeDuration">8 minutes</span>
+                    </div>
+                </div>
+                
+                <div class="route-steps">
+                    <h4>Turn-by-Turn Directions</h4>
+                    <div id="routeStepsList">
+                        <!-- Route steps will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="route-actions">
+                    <button onclick="startNavigationFromModal()" class="btn btn-success btn-full">
+                        <i class="fas fa-play"></i> Start Navigation
+                    </button>
+                    <button onclick="shareRoute()" class="btn btn-secondary btn-full">
+                        <i class="fas fa-share"></i> Share Route
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="driver-navigation.js"></script>
+</body>
+</html>

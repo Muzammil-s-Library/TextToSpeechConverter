@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Monitoring - Admin Dashboard</title>
+    <link rel="stylesheet" href="admin-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="admin-navbar">
+        <div class="nav-brand">
+            <i class="fas fa-ambulance"></i>
+            <span>Admin Dashboard</span>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="admin-dashboard.html" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="admin-ambulances.html" class="nav-link"><i class="fas fa-ambulance"></i> Ambulances</a></li>
+            <li><a href="admin-drivers.html" class="nav-link"><i class="fas fa-user-tie"></i> Drivers</a></li>
+            <li><a href="admin-requests.html" class="nav-link"><i class="fas fa-phone"></i> Emergency Requests</a></li>
+            <li><a href="admin-monitoring.html" class="nav-link active"><i class="fas fa-map-marker-alt"></i> Live Monitoring</a></li>
+            <li><a href="admin-communication.html" class="nav-link"><i class="fas fa-comments"></i> Communication</a></li>
+        </ul>
+        <div class="nav-user">
+            <span>Admin User</span>
+            <i class="fas fa-user-circle"></i>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <div class="page-header">
+            <h1>Live Monitoring</h1>
+            <p>Real-time tracking and monitoring of ambulance fleet</p>
+        </div>
+
+        <!-- Monitoring Controls -->
+        <div class="monitoring-controls">
+            <div class="control-group">
+                <label for="refreshInterval">Refresh Interval:</label>
+                <select id="refreshInterval">
+                    <option value="5000">5 seconds</option>
+                    <option value="10000" selected>10 seconds</option>
+                    <option value="30000">30 seconds</option>
+                    <option value="60000">1 minute</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <button class="btn btn-primary" onclick="refreshAllData()">
+                    <i class="fas fa-sync-alt"></i> Refresh Now
+                </button>
+                <button class="btn btn-success" onclick="exportMonitoringData()">
+                    <i class="fas fa-download"></i> Export Data
+                </button>
+            </div>
+        </div>
+
+        <!-- Live Status Overview -->
+        <div class="live-status-overview">
+            <div class="status-card">
+                <div class="status-icon">
+                    <i class="fas fa-satellite-dish"></i>
+                </div>
+                <div class="status-content">
+                    <h3 id="activeConnections">0</h3>
+                    <p>Active Connections</p>
+                </div>
+            </div>
+            <div class="status-card">
+                <div class="status-icon">
+                    <i class="fas fa-route"></i>
+                </div>
+                <div class="status-content">
+                    <h3 id="activeMissions">0</h3>
+                    <p>Active Missions</p>
+                </div>
+            </div>
+            <div class="status-card">
+                <div class="status-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="status-content">
+                    <h3 id="alerts">0</h3>
+                    <p>Active Alerts</p>
+                </div>
+            </div>
+            <div class="status-card">
+                <div class="status-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="status-content">
+                    <h3 id="lastUpdate">--:--</h3>
+                    <p>Last Update</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fleet Monitoring Grid -->
+        <div class="fleet-monitoring">
+            <h2>Fleet Status</h2>
+            <div class="fleet-grid" id="fleetGrid">
+                <!-- Fleet status cards will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Real-time Alerts -->
+        <div class="real-time-alerts">
+            <h2>Real-time Alerts</h2>
+            <div class="alerts-container" id="alertsContainer">
+                <!-- Alerts will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Performance Metrics -->
+        <div class="performance-metrics">
+            <h2>Performance Metrics</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3>Response Time</h3>
+                    <div class="metric-value" id="avgResponseTime">--</div>
+                    <div class="metric-label">Average (minutes)</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Mission Success</h3>
+                    <div class="metric-value" id="missionSuccessRate">--</div>
+                    <div class="metric-label">Success Rate (%)</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Fuel Efficiency</h3>
+                    <div class="metric-value" id="fuelEfficiency">--</div>
+                    <div class="metric-label">MPG Average</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Driver Performance</h3>
+                    <div class="metric-value" id="driverPerformance">--</div>
+                    <div class="metric-label">Rating (1-10)</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Ambulance Details Modal -->
+    <div id="ambulanceDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Ambulance Details</h3>
+                <span class="close" onclick="closeModal('ambulanceDetailsModal')">&times;</span>
+            </div>
+            <div id="ambulanceDetailsContent">
+                <!-- Ambulance details will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Details Modal -->
+    <div id="alertDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Alert Details</h3>
+                <span class="close" onclick="closeModal('alertDetailsModal')">&times;</span>
+            </div>
+            <div id="alertDetailsContent">
+                <!-- Alert details will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="monitoringSettingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Monitoring Settings</h3>
+                <span class="close" onclick="closeModal('monitoringSettingsModal')">&times;</span>
+            </div>
+            <form id="monitoringSettingsForm" action="/admin/monitoring/settings" method="POST">
+                <div class="form-group">
+                    <label for="gpsAccuracy">GPS Accuracy Threshold:</label>
+                    <select id="gpsAccuracy" name="gpsAccuracy">
+                        <option value="5">5 meters</option>
+                        <option value="10" selected>10 meters</option>
+                        <option value="20">20 meters</option>
+                        <option value="50">50 meters</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="alertThreshold">Alert Threshold:</label>
+                    <select id="alertThreshold" name="alertThreshold">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="autoRefresh">Auto Refresh:</label>
+                    <input type="checkbox" id="autoRefresh" name="autoRefresh" checked>
+                </div>
+                <div class="form-group">
+                    <label for="notifications">Enable Notifications:</label>
+                    <input type="checkbox" id="notifications" name="notifications" checked>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('monitoringSettingsModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="admin-monitoring.js"></script>
+</body>
+</html>
