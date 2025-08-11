@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Ambulance Dispatch System</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-ambulance"></i>
+                <span>Emergency Dispatch</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link">Home</a></li>
+                <li><a href="#services" class="nav-link">Services</a></li>
+                <li><a href="#about" class="nav-link">About</a></li>
+                <li><a href="#contact" class="nav-link">Contact</a></li>
+                <li><a href="#gallery" class="nav-link">Gallery</a></li>
+                <li><a href="#login" class="nav-link login-btn">Login</a></li>
+                <li><a href="#register" class="nav-link register-btn">Register</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>Emergency Ambulance Dispatch</h1>
+            <p>24/7 Emergency Medical Services at Your Fingertips</p>
+            <div class="hero-buttons">
+                <button class="btn btn-primary" onclick="openEmergencyRequest()">
+                    <i class="fas fa-phone"></i> Emergency Request
+                </button>
+                <button class="btn btn-secondary" onclick="openTracking()">
+                    <i class="fas fa-location-dot"></i> Track Ambulance
+                </button>
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=600" alt="Ambulance">
+        </div>
+    </section>
+
+    <!-- Emergency Request Modal -->
+    <div id="emergencyModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Emergency Request</h2>
+            <form id="emergencyForm">
+                <div class="form-group">
+                    <label for="hospital">Hospital Name</label>
+                    <input type="text" id="hospital" name="hospital" required>
+                </div>
+                <div class="form-group">
+                    <label for="address">Hospital Address</label>
+                    <input type="text" id="address" name="address" required>
+                </div>
+                <div class="form-group">
+                    <label for="mobile">Mobile Number</label>
+                    <input type="tel" id="mobile" name="mobile" required>
+                </div>
+                <div class="form-group">
+                    <label for="pickup">Pickup Address</label>
+                    <textarea id="pickup" name="pickup" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="type">Request Type</label>
+                    <select id="type" name="type" required>
+                        <option value="">Select Type</option>
+                        <option value="emergency">Emergency</option>
+                        <option value="non-emergency">Non-Emergency</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tracking Modal -->
+    <div id="trackingModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Track Ambulance</h2>
+            <div class="tracking-info">
+                <div class="tracking-status">
+                    <h3>Status: <span id="ambulanceStatus">En Route</span></h3>
+                    <p>Estimated Arrival: <span id="eta">15 minutes</span></p>
+                </div>
+                <div class="tracking-map">
+                    <div class="map-placeholder">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <p>Live GPS Tracking</p>
+                    </div>
+                </div>
+                <div class="driver-info">
+                    <h4>Driver Information</h4>
+                    <p><strong>Name:</strong> <span id="driverName">John Doe</span></p>
+                    <p><strong>Contact:</strong> <span id="driverContact">+1 234-567-8900</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Services Section -->
+    <section id="services" class="services">
+        <div class="container">
+            <h2>Our Services</h2>
+            <div class="services-grid">
+                <div class="service-card">
+                    <i class="fas fa-ambulance"></i>
+                    <h3>Emergency Response</h3>
+                    <p>24/7 emergency ambulance dispatch with rapid response times</p>
+                </div>
+                <div class="service-card">
+                    <i class="fas fa-heart-pulse"></i>
+                    <h3>Medical Transport</h3>
+                    <p>Non-emergency medical transportation services</p>
+                </div>
+                <div class="service-card">
+                    <i class="fas fa-location-dot"></i>
+                    <h3>Real-time Tracking</h3>
+                    <p>Track your ambulance in real-time with GPS technology</p>
+                </div>
+                <div class="service-card">
+                    <i class="fas fa-user-md"></i>
+                    <h3>EMT Services</h3>
+                    <p>Qualified emergency medical technicians on every call</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ambulance Types -->
+    <section class="ambulance-types">
+        <div class="container">
+            <h2>Ambulance Types & Equipment</h2>
+            <div class="types-grid">
+                <div class="type-card">
+                    <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400" alt="Basic Life Support">
+                    <h3>Basic Life Support (BLS)</h3>
+                    <p>Basic emergency care and transport</p>
+                    <ul>
+                        <li>Oxygen therapy</li>
+                        <li>Basic monitoring</li>
+                        <li>Emergency transport</li>
+                    </ul>
+                    <p class="cost">Starting from $150</p>
+                </div>
+                <div class="type-card">
+                    <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400" alt="Advanced Life Support">
+                    <h3>Advanced Life Support (ALS)</h3>
+                    <p>Advanced medical care and monitoring</p>
+                    <ul>
+                        <li>Cardiac monitoring</li>
+                        <li>IV therapy</li>
+                        <li>Advanced procedures</li>
+                    </ul>
+                    <p class="cost">Starting from $300</p>
+                </div>
+                <div class="type-card">
+                    <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400" alt="Neonatal">
+                    <h3>Neonatal Transport</h3>
+                    <p>Specialized care for newborns</p>
+                    <ul>
+                        <li>Incubator</li>
+                        <li>Neonatal monitoring</li>
+                        <li>Specialized equipment</li>
+                    </ul>
+                    <p class="cost">Starting from $400</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Drivers List -->
+    <section class="drivers-list">
+        <div class="container">
+            <h2>Our Professional Drivers</h2>
+            <div class="drivers-grid">
+                <div class="driver-card">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200" alt="Driver 1">
+                    <h3>John Smith</h3>
+                    <p><strong>Experience:</strong> 8 years</p>
+                    <p><strong>Location:</strong> Downtown Area</p>
+                    <p><strong>Contact:</strong> +1 234-567-8901</p>
+                    <p><strong>Specialization:</strong> Emergency Response</p>
+                </div>
+                <div class="driver-card">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200" alt="Driver 2">
+                    <h3>Sarah Johnson</h3>
+                    <p><strong>Experience:</strong> 5 years</p>
+                    <p><strong>Location:</strong> North District</p>
+                    <p><strong>Contact:</strong> +1 234-567-8902</p>
+                    <p><strong>Specialization:</strong> Medical Transport</p>
+                </div>
+                <div class="driver-card">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200" alt="Driver 3">
+                    <h3>Mike Wilson</h3>
+                    <p><strong>Experience:</strong> 10 years</p>
+                    <p><strong>Location:</strong> South District</p>
+                    <p><strong>Contact:</strong> +1 234-567-8903</p>
+                    <p><strong>Specialization:</strong> Critical Care</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="gallery">
+        <div class="container">
+            <h2>Ambulance Gallery</h2>
+            <div class="gallery-grid">
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400" alt="Ambulance 1">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400" alt="Ambulance 2">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400" alt="Ambulance 3">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400" alt="Ambulance 4">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+        <div class="container">
+            <h2>About Us</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <p>We are a leading emergency medical service provider committed to saving lives and providing exceptional care. Our fleet of modern ambulances and highly trained EMTs ensure rapid response times and professional medical care.</p>
+                    <p>With over 15 years of experience, we have served thousands of patients and continue to maintain the highest standards of emergency medical care.</p>
+                </div>
+                <div class="about-stats">
+                    <div class="stat">
+                        <h3>15+</h3>
+                        <p>Years Experience</p>
+                    </div>
+                    <div class="stat">
+                        <h3>50+</h3>
+                        <p>Ambulances</p>
+                    </div>
+                    <div class="stat">
+                        <h3>100+</h3>
+                        <p>EMTs</p>
+                    </div>
+                    <div class="stat">
+                        <h3>24/7</h3>
+                        <p>Service</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <h2>Contact Us</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <h3>Emergency Hotline</h3>
+                            <p>911</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <h3>Email</h3>
+                            <p>info@emergencydispatch.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-location-dot"></i>
+                        <div>
+                            <h3>Address</h3>
+                            <p>123 Emergency Street, Medical District, City, State 12345</p>
+                        </div>
+                    </div>
+                </div>
+                <form class="contact-form">
+                    <div class="form-group">
+                        <input type="text" placeholder="Your Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" placeholder="Your Email" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" placeholder="Contact Number" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea placeholder="Your Message" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feedback Section -->
+    <section class="feedback">
+        <div class="container">
+            <h2>Feedback</h2>
+            <form class="feedback-form">
+                <div class="form-group">
+                    <label for="feedbackName">Name</label>
+                    <input type="text" id="feedbackName" required>
+                </div>
+                <div class="form-group">
+                    <label for="feedbackEmail">Email</label>
+                    <input type="email" id="feedbackEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="feedbackService">Service Rating</label>
+                    <select id="feedbackService" required>
+                        <option value="">Select Rating</option>
+                        <option value="5">Excellent (5)</option>
+                        <option value="4">Very Good (4)</option>
+                        <option value="3">Good (3)</option>
+                        <option value="2">Fair (2)</option>
+                        <option value="1">Poor (1)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="feedbackMessage">Comments</label>
+                    <textarea id="feedbackMessage" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Feedback</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- First Aid Instructions -->
+    <section class="first-aid">
+        <div class="container">
+            <h2>First Aid Instructions</h2>
+            <div class="first-aid-grid">
+                <div class="first-aid-card">
+                    <h3>CPR (Cardiopulmonary Resuscitation)</h3>
+                    <ol>
+                        <li>Check responsiveness and breathing</li>
+                        <li>Call emergency services</li>
+                        <li>Begin chest compressions (30 compressions)</li>
+                        <li>Give 2 rescue breaths</li>
+                        <li>Continue cycles until help arrives</li>
+                    </ol>
+                </div>
+                <div class="first-aid-card">
+                    <h3>Bleeding Control</h3>
+                    <ol>
+                        <li>Apply direct pressure to wound</li>
+                        <li>Use clean cloth or sterile bandage</li>
+                        <li>Elevate injured area if possible</li>
+                        <li>Keep pressure until bleeding stops</li>
+                    </ol>
+                </div>
+                <div class="first-aid-card">
+                    <h3>Choking</h3>
+                    <ol>
+                        <li>Give 5 back blows</li>
+                        <li>Give 5 abdominal thrusts</li>
+                        <li>Alternate until object is dislodged</li>
+                        <li>Call emergency if person becomes unconscious</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Emergency Dispatch</h3>
+                    <p>Providing life-saving emergency medical services 24/7</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#services">Services</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Emergency Numbers</h3>
+                    <p>Ambulance: 911</p>
+                    <p>Dispatch: +1 234-567-8900</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Emergency Ambulance Dispatch. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

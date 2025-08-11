@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Emergency Ambulance Dispatch</title>
+    <link rel="stylesheet" href="admin-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="admin-navbar">
+        <div class="nav-brand">
+            <i class="fas fa-ambulance"></i>
+            <span>Admin Dashboard</span>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="admin-dashboard.html" class="nav-link active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="admin-ambulances.html" class="nav-link"><i class="fas fa-ambulance"></i> Ambulances</a></li>
+            <li><a href="admin-drivers.html" class="nav-link"><i class="fas fa-user-tie"></i> Drivers</a></li>
+            <li><a href="admin-requests.html" class="nav-link"><i class="fas fa-phone"></i> Emergency Requests</a></li>
+            <li><a href="admin-monitoring.html" class="nav-link"><i class="fas fa-map-marker-alt"></i> Live Monitoring</a></li>
+            <li><a href="admin-communication.html" class="nav-link"><i class="fas fa-comments"></i> Communication</a></li>
+        </ul>
+        <div class="nav-user">
+            <span>Admin User</span>
+            <i class="fas fa-user-circle"></i>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <div class="dashboard-header">
+            <h1>Emergency Ambulance Dispatch System</h1>
+            <p>Administrative Control Center</p>
+        </div>
+
+        <!-- Dashboard Overview -->
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-ambulance"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalAmbulances">0</h3>
+                    <p>Total Ambulances</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="availableAmbulances">0</h3>
+                    <p>Available</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-phone"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="activeRequests">0</h3>
+                    <p>Active Requests</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalDrivers">0</h3>
+                    <p>Total Drivers</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h2>Quick Actions</h2>
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="openModal('addAmbulanceModal')">
+                    <i class="fas fa-plus"></i> Add Ambulance
+                </button>
+                <button class="btn btn-success" onclick="openModal('addDriverModal')">
+                    <i class="fas fa-user-plus"></i> Add Driver
+                </button>
+                <button class="btn btn-warning" onclick="openModal('dispatchControlModal')">
+                    <i class="fas fa-route"></i> Dispatch Control
+                </button>
+                <button class="btn btn-info" onclick="window.location.href='admin-monitoring.html'">
+                    <i class="fas fa-map-marker-alt"></i> Live Monitoring
+                </button>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="recent-activity">
+            <h2>Recent Activity</h2>
+            <div id="activityList" class="activity-list">
+                <!-- Activity items will be populated by JavaScript -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Ambulance Modal -->
+    <div id="addAmbulanceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Ambulance</h3>
+                <span class="close" onclick="closeModal('addAmbulanceModal')">&times;</span>
+            </div>
+            <form id="addAmbulanceForm" action="/admin/ambulances/add" method="POST">
+                <div class="form-group">
+                    <label for="ambulanceType">Ambulance Type:</label>
+                    <select id="ambulanceType" name="ambulanceType" required>
+                        <option value="">Select Type</option>
+                        <option value="BLS">BLS (Basic Life Support)</option>
+                        <option value="ALS">ALS (Advanced Life Support)</option>
+                        <option value="Neonatal">Neonatal</option>
+                        <option value="Specialty">Specialty</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="ambulanceLocation">Current Location:</label>
+                    <input type="text" id="ambulanceLocation" name="ambulanceLocation" required>
+                </div>
+                <div class="form-group">
+                    <label for="ambulanceDriver">Assigned Driver:</label>
+                    <select id="ambulanceDriver" name="ambulanceDriver">
+                        <option value="">Select Driver</option>
+                        <option value="John Smith">John Smith</option>
+                        <option value="Sarah Johnson">Sarah Johnson</option>
+                        <option value="Mike Wilson">Mike Wilson</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addAmbulanceModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Ambulance</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Driver Modal -->
+    <div id="addDriverModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Driver</h3>
+                <span class="close" onclick="closeModal('addDriverModal')">&times;</span>
+            </div>
+            <form id="addDriverForm" action="/admin/drivers/add" method="POST">
+                <div class="form-group">
+                    <label for="driverName">Driver Name:</label>
+                    <input type="text" id="driverName" name="driverName" required>
+                </div>
+                <div class="form-group">
+                    <label for="driverExperience">Experience:</label>
+                    <input type="text" id="driverExperience" name="driverExperience" placeholder="e.g., 5 years" required>
+                </div>
+                <div class="form-group">
+                    <label for="driverLocation">Current Location:</label>
+                    <input type="text" id="driverLocation" name="driverLocation" required>
+                </div>
+                <div class="form-group">
+                    <label for="driverContact">Contact Number:</label>
+                    <input type="tel" id="driverContact" name="driverContact" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addDriverModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Driver</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dispatch Control Modal -->
+    <div id="dispatchControlModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Dispatch Control</h3>
+                <span class="close" onclick="closeModal('dispatchControlModal')">&times;</span>
+            </div>
+            <div class="dispatch-control">
+                <div class="form-group">
+                    <label for="emergencyType">Emergency Type:</label>
+                    <select id="emergencyType" name="emergencyType">
+                        <option value="">Select Type</option>
+                        <option value="Medical">Medical Emergency</option>
+                        <option value="Trauma">Trauma</option>
+                        <option value="Cardiac">Cardiac</option>
+                        <option value="Respiratory">Respiratory</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="priorityLevel">Priority Level:</label>
+                    <select id="priorityLevel" name="priorityLevel">
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="location">Location:</label>
+                    <input type="text" id="location" name="location" placeholder="Enter address or coordinates">
+                </div>
+                <div class="form-group">
+                    <label for="description">Description:</label>
+                    <textarea id="description" name="description" rows="3" placeholder="Brief description of the emergency"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('dispatchControlModal')">Cancel</button>
+                    <button type="button" class="btn btn-warning" onclick="dispatchEmergency()">Dispatch Emergency</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin-script.js"></script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Information - Driver Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="driver-styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+    <!-- Driver Navigation -->
+    <nav class="driver-navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-ambulance"></i>
+                <span>Driver Dashboard</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="driver-dashboard.html" class="nav-link">Dashboard</a></li>
+                <li><a href="driver-active-calls.html" class="nav-link">Active Calls</a></li>
+                <li class="active"><a href="driver-patient-info.html" class="nav-link">Patient Info</a></li>
+                <li><a href="driver-status-updates.html" class="nav-link">Status Updates</a></li>
+                <li><a href="driver-navigation.html" class="nav-link">Navigation</a></li>
+                <li><a href="index.html" class="nav-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="driver-main">
+        <div class="page-header">
+            <h1>Patient Information Management</h1>
+            <p>Access and manage patient medical records and information</p>
+        </div>
+
+        <!-- Patient Search and Filters -->
+        <div class="patient-search-section">
+            <div class="search-filters">
+                <div class="filter-group">
+                    <label for="patientSearch">Search Patients:</label>
+                    <input type="text" id="patientSearch" placeholder="Search by name, ID, or location...">
+                </div>
+                <div class="filter-group">
+                    <label for="patientStatus">Status:</label>
+                    <select id="patientStatus">
+                        <option value="">All Patients</option>
+                        <option value="active">Active</option>
+                        <option value="discharged">Discharged</option>
+                        <option value="transferred">Transferred</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="patientType">Patient Type:</label>
+                    <select id="patientType">
+                        <option value="">All Types</option>
+                        <option value="emergency">Emergency</option>
+                        <option value="scheduled">Scheduled</option>
+                        <option value="transfer">Transfer</option>
+                    </select>
+                </div>
+            </div>
+            <div class="search-actions">
+                <button class="btn btn-primary" onclick="searchPatients()">
+                    <i class="fas fa-search"></i> Search
+                </button>
+                <button class="btn btn-secondary" onclick="clearFilters()">
+                    <i class="fas fa-times"></i> Clear
+                </button>
+            </div>
+        </div>
+
+        <!-- Patient Statistics -->
+        <div class="patient-stats">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user-injured"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalPatients">24</h3>
+                    <p>Total Patients</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-ambulance"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="activePatients">8</h3>
+                    <p>Active Patients</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-hospital"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="hospitalizedPatients">12</h3>
+                    <p>Hospitalized</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="dischargedPatients">4</h3>
+                    <p>Discharged</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Patient List -->
+        <div class="patient-list-container">
+            <div class="list-header">
+                <h3>Patient Records</h3>
+                <button class="btn btn-primary" onclick="openModal('addPatientModal')">
+                    <i class="fas fa-plus"></i> Add Patient
+                </button>
+            </div>
+            <div class="patient-grid" id="patientGrid">
+                <!-- Patients will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h3>Quick Actions</h3>
+            <div class="action-buttons">
+                <button class="btn btn-info" onclick="exportPatientData()">
+                    <i class="fas fa-download"></i> Export Data
+                </button>
+                <button class="btn btn-secondary" onclick="refreshPatientData()">
+                    <i class="fas fa-sync"></i> Refresh
+                </button>
+                <button class="btn btn-warning" onclick="openModal('bulkUpdateModal')">
+                    <i class="fas fa-edit"></i> Bulk Update
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Patient Modal -->
+    <div id="addPatientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Patient</h3>
+                <span class="close" onclick="closeModal('addPatientModal')">&times;</span>
+            </div>
+            <form action="/driver/patients/add" method="POST">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="addPatientName">Full Name</label>
+                        <input type="text" id="addPatientName" name="fullName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="addPatientAge">Age</label>
+                        <input type="number" id="addPatientAge" name="age" min="0" max="150" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="addPatientGender">Gender</label>
+                        <select id="addPatientGender" name="gender" required>
+                            <option value="">Select Gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="addPatientPhone">Phone Number</label>
+                        <input type="tel" id="addPatientPhone" name="phoneNumber">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="addPatientAddress">Address</label>
+                    <input type="text" id="addPatientAddress" name="address" required>
+                </div>
+                <div class="form-group">
+                    <label for="addPatientEmergencyContact">Emergency Contact</label>
+                    <input type="text" id="addPatientEmergencyContact" name="emergencyContact">
+                </div>
+                <div class="form-group">
+                    <label for="addPatientMedicalHistory">Medical History</label>
+                    <textarea id="addPatientMedicalHistory" name="medicalHistory" placeholder="Any known medical conditions, allergies, or medications..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addPatientModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Patient</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Patient Details Modal -->
+    <div id="patientDetailsModal" class="modal">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h3>Patient Details</h3>
+                <span class="close" onclick="closeModal('patientDetailsModal')">&times;</span>
+            </div>
+            <div class="patient-details-content">
+                <div class="patient-basic-info">
+                    <div class="patient-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="patient-info">
+                        <h4 id="detailPatientName"></h4>
+                        <p><strong>ID:</strong> <span id="detailPatientId"></span></p>
+                        <p><strong>Age:</strong> <span id="detailPatientAge"></span></p>
+                        <p><strong>Gender:</strong> <span id="detailPatientGender"></span></p>
+                        <p><strong>Status:</strong> <span id="detailPatientStatus"></span></p>
+                    </div>
+                </div>
+                <div class="patient-details-grid">
+                    <div class="detail-section">
+                        <h5>Contact Information</h5>
+                        <p><strong>Phone:</strong> <span id="detailPatientPhone"></span></p>
+                        <p><strong>Address:</strong> <span id="detailPatientAddress"></span></p>
+                        <p><strong>Emergency Contact:</strong> <span id="detailEmergencyContact"></span></p>
+                    </div>
+                    <div class="detail-section">
+                        <h5>Medical Information</h5>
+                        <p><strong>Blood Type:</strong> <span id="detailBloodType"></span></p>
+                        <p><strong>Allergies:</strong> <span id="detailAllergies"></span></p>
+                        <p><strong>Medical History:</strong> <span id="detailMedicalHistory"></span></p>
+                    </div>
+                    <div class="detail-section">
+                        <h5>Current Status</h5>
+                        <p><strong>Current Location:</strong> <span id="detailCurrentLocation"></span></p>
+                        <p><strong>Assigned Driver:</strong> <span id="detailAssignedDriver"></span></p>
+                        <p><strong>Last Updated:</strong> <span id="detailLastUpdated"></span></p>
+                    </div>
+                </div>
+                <div class="patient-actions">
+                    <button class="btn btn-primary" onclick="editPatient()">
+                        <i class="fas fa-edit"></i> Edit Patient
+                    </button>
+                    <button class="btn btn-secondary" onclick="addPatientNote()">
+                        <i class="fas fa-plus"></i> Add Note
+                    </button>
+                    <button class="btn btn-info" onclick="viewPatientHistory()">
+                        <i class="fas fa-history"></i> View History
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Patient Modal -->
+    <div id="editPatientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Patient Information</h3>
+                <span class="close" onclick="closeModal('editPatientModal')">&times;</span>
+            </div>
+            <form action="/driver/patients/update" method="POST">
+                <input type="hidden" id="editPatientId" name="patientId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editPatientName">Full Name</label>
+                        <input type="text" id="editPatientName" name="fullName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editPatientAge">Age</label>
+                        <input type="number" id="editPatientAge" name="age" min="0" max="150" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editPatientGender">Gender</label>
+                        <select id="editPatientGender" name="gender" required>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editPatientPhone">Phone Number</label>
+                        <input type="tel" id="editPatientPhone" name="phoneNumber">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editPatientAddress">Address</label>
+                    <input type="text" id="editPatientAddress" name="address" required>
+                </div>
+                <div class="form-group">
+                    <label for="editPatientEmergencyContact">Emergency Contact</label>
+                    <input type="text" id="editPatientEmergencyContact" name="emergencyContact">
+                </div>
+                <div class="form-group">
+                    <label for="editPatientMedicalHistory">Medical History</label>
+                    <textarea id="editPatientMedicalHistory" name="medicalHistory" placeholder="Any known medical conditions, allergies, or medications..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('editPatientModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Patient</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Patient Note Modal -->
+    <div id="addNoteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Patient Note</h3>
+                <span class="close" onclick="closeModal('addNoteModal')">&times;</span>
+            </div>
+            <form action="/driver/patients/notes/add" method="POST">
+                <input type="hidden" id="notePatientId" name="patientId">
+                <div class="form-group">
+                    <label for="noteType">Note Type</label>
+                    <select id="noteType" name="noteType" required>
+                        <option value="">Select Note Type</option>
+                        <option value="medical">Medical</option>
+                        <option value="behavioral">Behavioral</option>
+                        <option value="logistical">Logistical</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="noteContent">Note Content</label>
+                    <textarea id="noteContent" name="content" placeholder="Enter your note here..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="notePriority">Priority</label>
+                    <select id="notePriority" name="priority">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addNoteModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Note</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bulk Update Modal -->
+    <div id="bulkUpdateModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Bulk Update Patients</h3>
+                <span class="close" onclick="closeModal('bulkUpdateModal')">&times;</span>
+            </div>
+            <form action="/driver/patients/bulk-update" method="POST">
+                <div class="form-group">
+                    <label for="bulkUpdateField">Update Field</label>
+                    <select id="bulkUpdateField" name="updateField" required>
+                        <option value="">Select Field to Update</option>
+                        <option value="status">Status</option>
+                        <option value="assignedDriver">Assigned Driver</option>
+                        <option value="currentLocation">Current Location</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="bulkUpdateValue">New Value</label>
+                    <input type="text" id="bulkUpdateValue" name="newValue" required>
+                </div>
+                <div class="form-group">
+                    <label for="bulkUpdatePatients">Select Patients</label>
+                    <div class="patient-checkboxes" id="bulkUpdatePatientCheckboxes">
+                        <!-- Patient checkboxes will be populated by JavaScript -->
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('bulkUpdateModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Selected</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="driver-patient-info.js"></script>
+</body>
+</html>

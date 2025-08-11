@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Requests - Admin Dashboard</title>
+    <link rel="stylesheet" href="admin-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="admin-navbar">
+        <div class="nav-brand">
+            <i class="fas fa-ambulance"></i>
+            <span>Admin Dashboard</span>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="admin-dashboard.html" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="admin-ambulances.html" class="nav-link"><i class="fas fa-ambulance"></i> Ambulances</a></li>
+            <li><a href="admin-drivers.html" class="nav-link"><i class="fas fa-user-tie"></i> Drivers</a></li>
+            <li><a href="admin-requests.html" class="nav-link active"><i class="fas fa-phone"></i> Emergency Requests</a></li>
+            <li><a href="admin-monitoring.html" class="nav-link"><i class="fas fa-map-marker-alt"></i> Live Monitoring</a></li>
+            <li><a href="admin-communication.html" class="nav-link"><i class="fas fa-comments"></i> Communication</a></li>
+        </ul>
+        <div class="nav-user">
+            <span>Admin User</span>
+            <i class="fas fa-user-circle"></i>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <div class="page-header">
+            <h1>Emergency Requests</h1>
+            <p>Manage and dispatch emergency calls</p>
+        </div>
+
+        <!-- Request Statistics -->
+        <div class="request-stats">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-phone"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="totalRequests">0</h3>
+                    <p>Total Requests</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="pendingRequests">0</h3>
+                    <p>Pending</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-route"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="dispatchedRequests">0</h3>
+                    <p>Dispatched</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="completedRequests">0</h3>
+                    <p>Completed</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="search-filter-section">
+            <div class="search-box">
+                <input type="text" id="requestSearch" placeholder="Search requests...">
+                <i class="fas fa-search"></i>
+            </div>
+            <div class="filter-controls">
+                <select id="requestStatusFilter">
+                    <option value="">All Status</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Dispatched">Dispatched</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+                <select id="requestPriorityFilter">
+                    <option value="">All Priority</option>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical</option>
+                </select>
+                <select id="requestTypeFilter">
+                    <option value="">All Types</option>
+                    <option value="Medical">Medical</option>
+                    <option value="Trauma">Trauma</option>
+                    <option value="Cardiac">Cardiac</option>
+                    <option value="Respiratory">Respiratory</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="openModal('newRequestModal')">
+                <i class="fas fa-plus"></i> New Request
+            </button>
+        </div>
+
+        <!-- Requests Table -->
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Type</th>
+                        <th>Priority</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Assigned Ambulance</th>
+                        <th>ETA</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="requestsTableBody">
+                    <!-- Request rows will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- New Request Modal -->
+    <div id="newRequestModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Emergency Request</h3>
+                <span class="close" onclick="closeModal('newRequestModal')">&times;</span>
+            </div>
+            <form id="newRequestForm" action="/admin/requests/create" method="POST">
+                <div class="form-group">
+                    <label for="callerName">Caller Name:</label>
+                    <input type="text" id="callerName" name="callerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="callerPhone">Caller Phone:</label>
+                    <input type="tel" id="callerPhone" name="callerPhone" required>
+                </div>
+                <div class="form-group">
+                    <label for="emergencyType">Emergency Type:</label>
+                    <select id="emergencyType" name="emergencyType" required>
+                        <option value="">Select Type</option>
+                        <option value="Medical">Medical Emergency</option>
+                        <option value="Trauma">Trauma</option>
+                        <option value="Cardiac">Cardiac</option>
+                        <option value="Respiratory">Respiratory</option>
+                        <option value="Neurological">Neurological</option>
+                        <option value="Obstetric">Obstetric</option>
+                        <option value="Pediatric">Pediatric</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="priorityLevel">Priority Level:</label>
+                    <select id="priorityLevel" name="priorityLevel" required>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="emergencyLocation">Emergency Location:</label>
+                    <input type="text" id="emergencyLocation" name="emergencyLocation" required>
+                </div>
+                <div class="form-group">
+                    <label for="emergencyDescription">Description:</label>
+                    <textarea id="emergencyDescription" name="emergencyDescription" rows="4" placeholder="Describe the emergency situation..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="patientCount">Number of Patients:</label>
+                    <input type="number" id="patientCount" name="patientCount" min="1" max="10" value="1" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('newRequestModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dispatch Modal -->
+    <div id="dispatchModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Dispatch Ambulance</h3>
+                <span class="close" onclick="closeModal('dispatchModal')">&times;</span>
+            </div>
+            <form id="dispatchForm" action="/admin/requests/dispatch" method="POST">
+                <input type="hidden" id="dispatchRequestId" name="requestId">
+                <div class="form-group">
+                    <label for="dispatchAmbulance">Select Ambulance:</label>
+                    <select id="dispatchAmbulance" name="ambulanceId" required>
+                        <option value="">Select Available Ambulance</option>
+                        <!-- Options will be populated by JavaScript -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dispatchDriver">Select Driver:</label>
+                    <select id="dispatchDriver" name="driverId" required>
+                        <option value="">Select Available Driver</option>
+                        <!-- Options will be populated by JavaScript -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dispatchNotes">Dispatch Notes:</label>
+                    <textarea id="dispatchNotes" name="notes" rows="3" placeholder="Additional instructions for the crew..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('dispatchModal')">Cancel</button>
+                    <button type="submit" class="btn btn-warning">Dispatch Ambulance</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Request Details Modal -->
+    <div id="requestDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Request Details</h3>
+                <span class="close" onclick="closeModal('requestDetailsModal')">&times;</span>
+            </div>
+            <div id="requestDetailsContent">
+                <!-- Request details will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script src="admin-requests.js"></script>
+</body>
+</html>

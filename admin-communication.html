@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Communication - Admin Dashboard</title>
+    <link rel="stylesheet" href="admin-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="admin-navbar">
+        <div class="nav-brand">
+            <i class="fas fa-ambulance"></i>
+            <span>Admin Dashboard</span>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="admin-dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="admin-ambulances.html"><i class="fas fa-ambulance"></i> Ambulances</a></li>
+            <li><a href="admin-drivers.html"><i class="fas fa-user-tie"></i> Drivers</a></li>
+            <li><a href="admin-requests.html"><i class="fas fa-phone-alt"></i> Requests</a></li>
+            <li><a href="admin-monitoring.html"><i class="fas fa-eye"></i> Monitoring</a></li>
+            <li class="active"><a href="admin-communication.html"><i class="fas fa-comments"></i> Communication</a></li>
+        </ul>
+        <div class="nav-user">
+            <span>Admin User</span>
+            <i class="fas fa-user-circle"></i>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <div class="page-header">
+            <h1>Communication Center</h1>
+            <p>Manage communications, notifications, and messaging system</p>
+        </div>
+
+        <!-- Communication Overview -->
+        <div class="communication-overview">
+            <div class="overview-card">
+                <div class="card-icon">
+                    <i class="fas fa-broadcast-tower"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Active Broadcasts</h3>
+                    <p id="activeBroadcasts">0</p>
+                </div>
+            </div>
+            <div class="overview-card">
+                <div class="card-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Unread Messages</h3>
+                    <p id="unreadMessages">0</p>
+                </div>
+            </div>
+            <div class="overview-card">
+                <div class="card-icon">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Pending Alerts</h3>
+                    <p id="pendingAlerts">0</p>
+                </div>
+            </div>
+            <div class="overview-card">
+                <div class="card-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Online Users</h3>
+                    <p id="onlineUsers">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Communication Tools -->
+        <div class="communication-tools">
+            <div class="tool-section">
+                <h3>Quick Actions</h3>
+                <div class="tool-buttons">
+                    <button class="btn btn-primary" onclick="openModal('broadcastModal')">
+                        <i class="fas fa-broadcast-tower"></i> Send Broadcast
+                    </button>
+                    <button class="btn btn-success" onclick="openModal('messageModal')">
+                        <i class="fas fa-envelope"></i> Send Message
+                    </button>
+                    <button class="btn btn-warning" onclick="openModal('alertModal')">
+                        <i class="fas fa-exclamation-triangle"></i> Send Alert
+                    </button>
+                    <button class="btn btn-info" onclick="openModal('notificationModal')">
+                        <i class="fas fa-bell"></i> Create Notification
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Communication History -->
+        <div class="communication-history">
+            <div class="section-header">
+                <h3>Communication History</h3>
+                <div class="header-controls">
+                    <select id="historyTypeFilter">
+                        <option value="all">All Types</option>
+                        <option value="broadcast">Broadcasts</option>
+                        <option value="message">Messages</option>
+                        <option value="alert">Alerts</option>
+                        <option value="notification">Notifications</option>
+                    </select>
+                    <input type="text" id="historySearch" placeholder="Search communications...">
+                    <button class="btn btn-secondary" onclick="exportCommunicationHistory()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Subject</th>
+                            <th>Recipients</th>
+                            <th>Status</th>
+                            <th>Sent At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="communicationHistoryTableBody">
+                        <!-- Communication history rows will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Active Communications -->
+        <div class="active-communications">
+            <div class="section-header">
+                <h3>Active Communications</h3>
+                <button class="btn btn-secondary" onclick="refreshActiveCommunications()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            <div class="active-communications-grid" id="activeCommunicationsGrid">
+                <!-- Active communication cards will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Communication Settings -->
+        <div class="communication-settings">
+            <div class="section-header">
+                <h3>Communication Settings</h3>
+                <button class="btn btn-primary" onclick="openModal('settingsModal')">
+                    <i class="fas fa-cog"></i> Configure
+                </button>
+            </div>
+            <div class="settings-grid">
+                <div class="setting-card">
+                    <h4>Broadcast Settings</h4>
+                    <p>Configure broadcast permissions and delivery methods</p>
+                    <button class="btn btn-sm btn-outline" onclick="openModal('broadcastSettingsModal')">
+                        Configure
+                    </button>
+                </div>
+                <div class="setting-card">
+                    <h4>Message Templates</h4>
+                    <p>Manage predefined message templates</p>
+                    <button class="btn btn-sm btn-outline" onclick="openModal('templatesModal')">
+                        Manage
+                    </button>
+                </div>
+                <div class="setting-card">
+                    <h4>Notification Rules</h4>
+                    <p>Set up automated notification triggers</p>
+                    <button class="btn btn-sm btn-outline" onclick="openModal('rulesModal')">
+                        Configure
+                    </button>
+                </div>
+                <div class="setting-card">
+                    <h4>User Groups</h4>
+                    <p>Manage communication groups and permissions</p>
+                    <button class="btn btn-sm btn-outline" onclick="openModal('groupsModal')">
+                        Manage
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Broadcast Modal -->
+    <div id="broadcastModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Send Broadcast Message</h3>
+                <span class="close" onclick="closeModal('broadcastModal')">&times;</span>
+            </div>
+            <form action="/admin/communication/broadcast" method="POST">
+                <div class="form-group">
+                    <label for="broadcastSubject">Subject</label>
+                    <input type="text" id="broadcastSubject" name="subject" required>
+                </div>
+                <div class="form-group">
+                    <label for="broadcastMessage">Message</label>
+                    <textarea id="broadcastMessage" name="message" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="broadcastRecipients">Recipients</label>
+                    <select id="broadcastRecipients" name="recipients" required>
+                        <option value="all">All Users</option>
+                        <option value="drivers">Drivers Only</option>
+                        <option value="dispatchers">Dispatchers Only</option>
+                        <option value="custom">Custom Selection</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="broadcastPriority">Priority</label>
+                    <select id="broadcastPriority" name="priority" required>
+                        <option value="low">Low</option>
+                        <option value="normal">Normal</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="broadcastDelivery">Delivery Method</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" name="deliveryMethods" value="in-app" checked> In-App</label>
+                        <label><input type="checkbox" name="deliveryMethods" value="email"> Email</label>
+                        <label><input type="checkbox" name="deliveryMethods" value="sms"> SMS</label>
+                        <label><input type="checkbox" name="deliveryMethods" value="push"> Push Notification</label>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('broadcastModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Send Broadcast</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Message Modal -->
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Send Direct Message</h3>
+                <span class="close" onclick="closeModal('messageModal')">&times;</span>
+            </div>
+            <form action="/admin/communication/message" method="POST">
+                <div class="form-group">
+                    <label for="messageRecipients">Recipients</label>
+                    <select id="messageRecipients" name="recipients" multiple required>
+                        <!-- Recipients will be populated by JavaScript -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="messageSubject">Subject</label>
+                    <input type="text" id="messageSubject" name="subject" required>
+                </div>
+                <div class="form-group">
+                    <label for="messageContent">Message</label>
+                    <textarea id="messageContent" name="content" rows="4" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="messagePriority">Priority</label>
+                    <select id="messagePriority" name="priority" required>
+                        <option value="low">Low</option>
+                        <option value="normal">Normal</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('messageModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Alert Modal -->
+    <div id="alertModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Send Emergency Alert</h3>
+                <span class="close" onclick="closeModal('alertModal')">&times;</span>
+            </div>
+            <form action="/admin/communication/alert" method="POST">
+                <div class="form-group">
+                    <label for="alertType">Alert Type</label>
+                    <select id="alertType" name="alertType" required>
+                        <option value="emergency">Emergency</option>
+                        <option value="weather">Weather Warning</option>
+                        <option value="system">System Alert</option>
+                        <option value="maintenance">Maintenance Notice</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="alertTitle">Alert Title</label>
+                    <input type="text" id="alertTitle" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="alertDescription">Description</label>
+                    <textarea id="alertDescription" name="description" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="alertSeverity">Severity Level</label>
+                    <select id="alertSeverity" name="severity" required>
+                        <option value="info">Information</option>
+                        <option value="warning">Warning</option>
+                        <option value="critical">Critical</option>
+                        <option value="emergency">Emergency</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="alertExpiry">Expiry Time</label>
+                    <input type="datetime-local" id="alertExpiry" name="expiry">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('alertModal')">Cancel</button>
+                    <button type="submit" class="btn btn-warning">Send Alert</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Modal -->
+    <div id="notificationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create Notification</h3>
+                <span class="close" onclick="closeModal('notificationModal')">&times;</span>
+            </div>
+            <form action="/admin/communication/notification" method="POST">
+                <div class="form-group">
+                    <label for="notificationTitle">Title</label>
+                    <input type="text" id="notificationTitle" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="notificationBody">Body</label>
+                    <textarea id="notificationBody" name="body" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="notificationCategory">Category</label>
+                    <select id="notificationCategory" name="category" required>
+                        <option value="general">General</option>
+                        <option value="update">System Update</option>
+                        <option value="reminder">Reminder</option>
+                        <option value="announcement">Announcement</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="notificationSchedule">Schedule</label>
+                    <select id="notificationSchedule" name="schedule" required>
+                        <option value="immediate">Send Immediately</option>
+                        <option value="scheduled">Schedule for Later</option>
+                        <option value="recurring">Recurring</option>
+                    </select>
+                </div>
+                <div class="form-group" id="scheduleTimeGroup" style="display: none;">
+                    <label for="notificationScheduleTime">Schedule Time</label>
+                    <input type="datetime-local" id="notificationScheduleTime" name="scheduleTime">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('notificationModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Notification</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Communication Settings</h3>
+                <span class="close" onclick="closeModal('settingsModal')">&times;</span>
+            </div>
+            <form action="/admin/communication/settings" method="POST">
+                <div class="form-group">
+                    <label for="defaultPriority">Default Message Priority</label>
+                    <select id="defaultPriority" name="defaultPriority" required>
+                        <option value="low">Low</option>
+                        <option value="normal">Normal</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="autoArchive">Auto-archive Messages After</label>
+                    <select id="autoArchive" name="autoArchive" required>
+                        <option value="7">7 days</option>
+                        <option value="30">30 days</option>
+                        <option value="90">90 days</option>
+                        <option value="never">Never</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="notificationSound">Notification Sound</label>
+                    <select id="notificationSound" name="notificationSound" required>
+                        <option value="default">Default</option>
+                        <option value="chime">Chime</option>
+                        <option value="bell">Bell</option>
+                        <option value="none">None</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="emailNotifications">Email Notifications</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" name="emailNotifications" value="enabled" checked> Enable</label>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('settingsModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Communication Details Modal -->
+    <div id="communicationDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Communication Details</h3>
+                <span class="close" onclick="closeModal('communicationDetailsModal')">&times;</span>
+            </div>
+            <div class="communication-details" id="communicationDetailsContent">
+                <!-- Communication details will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script src="admin-communication.js"></script>
+</body>
+</html>

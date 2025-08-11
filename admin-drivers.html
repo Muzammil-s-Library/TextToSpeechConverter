@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Management - Admin Dashboard</title>
+    <link rel="stylesheet" href="admin-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- GSAP for animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="admin-navbar">
+        <div class="nav-brand">
+            <i class="fas fa-ambulance"></i>
+            <span>Admin Dashboard</span>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="admin-dashboard.html" class="nav-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="admin-ambulances.html" class="nav-link"><i class="fas fa-ambulance"></i> Ambulances</a></li>
+            <li><a href="admin-drivers.html" class="nav-link active"><i class="fas fa-user-tie"></i> Drivers</a></li>
+            <li><a href="admin-requests.html" class="nav-link"><i class="fas fa-phone"></i> Emergency Requests</a></li>
+            <li><a href="admin-monitoring.html" class="nav-link"><i class="fas fa-map-marker-alt"></i> Live Monitoring</a></li>
+            <li><a href="admin-communication.html" class="nav-link"><i class="fas fa-comments"></i> Communication</a></li>
+        </ul>
+        <div class="nav-user">
+            <span>Admin User</span>
+            <i class="fas fa-user-circle"></i>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <div class="page-header">
+            <h1>Driver Management</h1>
+            <p>Manage driver profiles, assignments, and schedules</p>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="search-filter-section">
+            <div class="search-box">
+                <input type="text" id="driverSearch" placeholder="Search drivers...">
+                <i class="fas fa-search"></i>
+            </div>
+            <div class="filter-controls">
+                <select id="driverStatusFilter">
+                    <option value="">All Status</option>
+                    <option value="Available">Available</option>
+                    <option value="On Call">On Call</option>
+                    <option value="On Duty">On Duty</option>
+                    <option value="Off Duty">Off Duty</option>
+                    <option value="On Break">On Break</option>
+                </select>
+                <select id="driverExperienceFilter">
+                    <option value="">All Experience</option>
+                    <option value="0-2">0-2 years</option>
+                    <option value="3-5">3-5 years</option>
+                    <option value="6-10">6-10 years</option>
+                    <option value="10+">10+ years</option>
+                </select>
+                <button class="btn btn-primary" onclick="openModal('addDriverModal')">
+                    <i class="fas fa-user-plus"></i> Add Driver
+                </button>
+            </div>
+        </div>
+
+        <!-- Drivers Table -->
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Experience</th>
+                        <th>Location</th>
+                        <th>Contact</th>
+                        <th>Status</th>
+                        <th>Current Assignment</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="driversTableBody">
+                    <!-- Driver rows will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Add Driver Modal -->
+    <div id="addDriverModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Driver</h3>
+                <span class="close" onclick="closeModal('addDriverModal')">&times;</span>
+            </div>
+            <form id="addDriverForm" action="/admin/drivers/add" method="POST">
+                <div class="form-group">
+                    <label for="driverName">Driver Name:</label>
+                    <input type="text" id="driverName" name="driverName" required>
+                </div>
+                <div class="form-group">
+                    <label for="driverExperience">Experience:</label>
+                    <input type="text" id="driverExperience" name="driverExperience" placeholder="e.g., 5 years" required>
+                </div>
+                <div class="form-group">
+                    <label for="driverLocation">Current Location:</label>
+                    <input type="text" id="driverLocation" name="driverLocation" required>
+                </div>
+                <div class="form-group">
+                    <label for="driverContact">Contact Number:</label>
+                    <input type="tel" id="driverContact" name="driverContact" required>
+                </div>
+                <div class="form-group">
+                    <label for="driverEmail">Email Address:</label>
+                    <input type="email" id="driverEmail" name="driverEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="driverLicense">License Number:</label>
+                    <input type="text" id="driverLicense" name="driverLicense" required>
+                </div>
+                <div class="form-group">
+                    <label for="driverStatus">Initial Status:</label>
+                    <select id="driverStatus" name="driverStatus" required>
+                        <option value="Available">Available</option>
+                        <option value="Off Duty">Off Duty</option>
+                        <option value="On Break">On Break</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addDriverModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Driver</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Driver Modal -->
+    <div id="editDriverModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Driver</h3>
+                <span class="close" onclick="closeModal('editDriverModal')">&times;</span>
+            </div>
+            <form id="editDriverForm" action="/admin/drivers/edit" method="POST">
+                <input type="hidden" id="editDriverId" name="driverId">
+                <div class="form-group">
+                    <label for="editDriverName">Driver Name:</label>
+                    <input type="text" id="editDriverName" name="driverName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDriverExperience">Experience:</label>
+                    <input type="text" id="editDriverExperience" name="driverExperience" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDriverLocation">Current Location:</label>
+                    <input type="text" id="editDriverLocation" name="driverLocation" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDriverContact">Contact Number:</label>
+                    <input type="tel" id="editDriverContact" name="driverContact" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDriverEmail">Email Address:</label>
+                    <input type="email" id="editDriverEmail" name="driverEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDriverLicense">License Number:</label>
+                    <input type="text" id="editDriverLicense" name="driverLicense" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDriverStatus">Status:</label>
+                    <select id="editDriverStatus" name="driverStatus" required>
+                        <option value="Available">Available</option>
+                        <option value="On Call">On Call</option>
+                        <option value="On Duty">On Duty</option>
+                        <option value="Off Duty">Off Duty</option>
+                        <option value="On Break">On Break</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('editDriverModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Driver</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="admin-drivers.js"></script>
+</body>
+</html>
